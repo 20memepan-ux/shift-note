@@ -6,187 +6,374 @@
   <title>やまぶきシフト</title>
   <style>
     :root {
-      --washi: #f5f1e6;
-      --card: #fffdf8;
-      --ink: #242924;
-      --mute: #687066;
-      --green: #3f6b4e;
-      --green-soft: #e6efe8;
-      --gold: #e5a93c;
-      --gold-soft: #fdf3d7;
-      --vermilion: #c84b31;
-      --vermilion-soft: #fbeae6;
-      --line: #d8d1c2;
+      --washi: #f3ede0;
+      --washi-dark: #e8e0cf;
+      --card: #fcfaf4;
+      --ink: #222722;
+      --mute: #646d62;
+      --green: #355f45;
+      --green-deep: #244430;
+      --green-soft: #e3ece5;
+      --gold: #d89b2b;
+      --gold-soft: #f9eed2;
+      --vermilion: #bf432b;
+      --vermilion-soft: #fae6e1;
+      --indigo: #39526a;
+      --indigo-soft: #e4ebf2;
+      --line: #cfc5b0;
+      --line-strong: #9c8f74;
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--washi);
       color: var(--ink);
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background-color: var(--washi);
+      background-image:
+        radial-gradient(rgba(53, 95, 69, 0.045) 1px, transparent 0),
+        radial-gradient(rgba(191, 67, 43, 0.035) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 252, 245, 0.65), rgba(232, 224, 207, 0.45));
+      background-size: 24px 24px, 37px 37px, 100% 100%;
+      background-position: 0 0, 11px 17px, 0 0;
     }
 
+    /* ヘッダー（暖簾・巻物風） */
     header {
       position: sticky;
       top: 0;
-      z-index: 10;
-      background: var(--card);
-      border-bottom: 2px solid var(--green);
+      z-index: 20;
+      background: linear-gradient(180deg, #fcfaf4 0%, #f5efe2 100%);
+      border-bottom: 3px solid var(--green);
+      box-shadow: 0 2px 0 rgba(216, 155, 43, 0.45);
       padding: 10px 14px;
+    }
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
     }
-
     .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-badge {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--green); color: var(--gold-soft);
+    .hanko {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #487759, var(--green-deep));
+      color: #f9eed2;
       border: 2px solid var(--gold);
+      outline: 2px solid var(--vermilion);
+      outline-offset: -4px;
       display: grid; place-items: center;
-      font-weight: 800; font-size: 13px; line-height: 1.05; text-align: center;
+      font-weight: 800; font-size: 12px; line-height: 1.05; text-align: center;
+      letter-spacing: 0.05em;
     }
-    .brand h1 { margin: 0; font-size: 17px; }
-    .sync-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 11px; padding: 2px 8px; border-radius: 999px;
-      background: var(--green-soft); color: var(--green); font-weight: 700;
+    .brand-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.08em; }
+    .brand-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .pill {
+      font-size: 11px; padding: 1px 8px; border-radius: 999px; font-weight: 700;
+      border: 1px solid var(--line-strong); background: var(--card); color: var(--green);
     }
-    .sync-pill.offline { background: var(--gold-soft); color: #7a5209; }
-    .sync-pill.error { background: var(--vermilion-soft); color: var(--vermilion); }
+    .pill.gold { background: var(--gold-soft); color: #7a5209; border-color: var(--gold); }
+    .pill.red { background: var(--vermilion-soft); color: var(--vermilion); border-color: var(--vermilion); }
 
-    .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    button, select, input { font: inherit; color: var(--ink); }
+    .month-nav { display: flex; align-items: center; gap: 6px; }
+    .month-label { min-width: 96px; text-align: center; font-weight: 800; font-size: 15px; }
 
+    button, input { font-family: inherit; color: var(--ink); }
     .btn {
-      background: var(--card); border: 1px solid var(--line);
-      border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.06s ease, background 0.12s ease;
     }
     .btn:hover { background: var(--gold-soft); }
-    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
-    .btn-red { background: var(--vermilion-soft); color: var(--vermilion); border-color: var(--vermilion); }
-
-    main { max-width: 1140px; margin: 14px auto; padding: 0 12px 48px; }
-
-    .bar {
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
-      align-items: center; margin-bottom: 10px; font-size: 12px;
+    .btn:active { transform: translateY(1px); }
+    .btn-green {
+      background: linear-gradient(180deg, #437054, var(--green));
+      color: #fcfaf4;
+      border-color: var(--green-deep);
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; color: var(--mute); }
-    .legend span::before { content: "● "; }
-    .l-green::before { color: var(--green); }
-    .l-gold::before { color: var(--gold); }
-    .l-red::before { color: var(--vermilion); }
-
-    .room-box { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .room-box input {
-      width: 140px; padding: 5px 8px; border: 1px solid var(--line);
-      border-radius: 8px; background: #fff; font-size: 12px;
+    .btn-green:hover { background: linear-gradient(180deg, #4d7e60, var(--green-deep)); }
+    .btn-red {
+      background: var(--vermilion-soft);
+      color: var(--vermilion);
+      border-color: var(--vermilion);
     }
 
+    main { max-width: 920px; margin: 12px auto; padding: 0 10px 72px; }
+
+    /* 和紙の入力パネル */
+    .panel {
+      background: var(--card);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: inset 0 0 0 2px rgba(216, 155, 43, 0.22);
+      margin-bottom: 12px;
+    }
+    .panel-label {
+      font-size: 12px;
+      color: var(--mute);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .preset-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1.5px solid var(--line-strong);
+      background: #fffdf8;
+      font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .preset-btn.active {
+      background: var(--green);
+      color: #fcfaf4;
+      border-color: var(--green-deep);
+      box-shadow: 0 0 0 2px var(--gold-soft);
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--washi);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tag-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #704905;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .text-input {
+      width: 100%;
+      border: 1.5px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: #fff;
+      font-size: 14px;
+    }
+    .action-btn {
+      min-width: 78px;
+      border-radius: 10px;
+      border: 1px solid var(--green-deep);
+      background: linear-gradient(180deg, #437054, var(--green));
+      color: #fcfaf4;
+      font-weight: 800;
+      font-size: 12px;
+      line-height: 1.25;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .action-btn.sub {
+      background: linear-gradient(180deg, #3c674c, #2f543d);
+    }
+
+    .sub-controls {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .room-inline { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .room-inline input {
+      width: 122px; padding: 4px 8px; border-radius: 7px;
+      border: 1px solid var(--line-strong); background: #fff; font-size: 12px;
+    }
+
+    /* カレンダー */
     .dow-grid, .cal-grid {
-      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
     }
     .dow {
-      text-align: center; font-weight: 700; font-size: 13px;
-      padding: 6px 0; background: var(--green-soft); border-radius: 6px; color: var(--green);
+      text-align: center; font-weight: 800; font-size: 13px;
+      padding: 6px 0; border-radius: 6px;
+      background: var(--green-soft); color: var(--green);
+      border: 1px solid rgba(53, 95, 69, 0.25);
     }
-    .dow.sun { color: var(--vermilion); background: var(--vermilion-soft); }
-    .dow.sat { color: #2f5578; background: #e7eff6; }
+    .dow.sun { color: var(--vermilion); background: var(--vermilion-soft); border-color: rgba(191, 67, 43, 0.25); }
+    .dow.sat { color: var(--indigo); background: var(--indigo-soft); border-color: rgba(57, 82, 106, 0.25); }
 
     .day-cell {
-      min-height: 118px; background: var(--card); border: 1px solid var(--line);
-      border-radius: 10px; padding: 6px; cursor: pointer;
-      display: flex; flex-direction: column; gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-height: 126px;
     }
-    .day-cell:hover { border-color: var(--gold); }
-    .day-cell.empty { background: transparent; border-style: dashed; cursor: default; }
+    .day-cell.empty { background: transparent; border-style: dashed; min-height: 126px; }
+    .day-cell.selected {
+      border: 2px solid var(--green);
+      box-shadow: 0 0 0 2px rgba(216, 155, 43, 0.45);
+    }
 
-    .day-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+    .day-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 800; padding: 0 2px;
+    }
     .day-num.sun { color: var(--vermilion); }
-    .day-num.sat { color: #2f5578; }
-    .day-note {
-      font-size: 11px; padding: 1px 6px; border-radius: 999px;
-      background: var(--gold-soft); color: #7c5308;
-      max-width: 72%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .day-num.sat { color: var(--indigo); }
+    .day-badge {
+      font-size: 9px; padding: 0 4px; border-radius: 4px;
+      background: var(--vermilion); color: #fff; font-weight: 800;
     }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: flex-end; }
-    .chip-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; padding-top: 8px; }
+    .slot {
+      flex: 1;
+      border-radius: 6px;
+      padding: 3px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border: 1px solid transparent;
+      min-height: 46px;
+    }
+    .slot.day { background: #f8efe0; border-color: #ead9bc; }
+    .slot.night { background: #e8edf2; border-color: #cfd9e4; }
+    .slot.active-slot { outline: 2px solid var(--gold); border-color: var(--green); }
+
+    .slot-label {
+      font-size: 9px; font-weight: 800; line-height: 1;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .slot.day .slot-label { color: #875b10; }
+    .slot.night .slot-label { color: var(--indigo); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 3px 2px; align-items: flex-end; }
+    .chip-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; padding-top: 7px; }
     .chip-top {
-      position: absolute; top: -2px; font-size: 9px; font-weight: 800; line-height: 1;
-      color: var(--vermilion); background: var(--card); padding: 0 2px;
+      position: absolute; top: -2px; font-size: 8px; font-weight: 900; line-height: 1;
+      color: var(--vermilion); background: #fffdf8; padding: 0 1px; border-radius: 2px;
     }
     .chip {
-      width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-      font-size: 12px; font-weight: 700;
-      border: 1.5px solid var(--green); background: var(--green-soft); color: var(--green);
+      width: 21px; height: 21px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 10px; font-weight: 800;
+      border: 1.5px solid var(--ink); background: #fffdf8; color: var(--ink);
     }
-    .chip.gold { border-color: var(--gold); background: var(--gold-soft); color: #7a5209; }
-    .chip.red { border-color: var(--vermilion); background: var(--vermilion-soft); color: var(--vermilion); }
-    .chip-sub { font-size: 9px; color: var(--mute); line-height: 1.1; margin-top: 1px; }
+    .chip.ke { border-color: var(--vermilion); color: var(--vermilion); background: var(--vermilion-soft); }
+    .chip-sub { font-size: 8px; color: var(--mute); line-height: 1; }
 
-    dialog {
-      border: 2px solid var(--green); border-radius: 14px; background: var(--card);
-      width: min(520px, 94vw); padding: 18px;
+    .slot-memo {
+      font-size: 9px; color: var(--ink); background: rgba(255,255,255,0.7);
+      border-radius: 4px; padding: 1px 3px; word-break: break-all;
     }
-    dialog::backdrop { background: rgba(36, 41, 36, 0.45); }
-    .modal-row { margin-bottom: 12px; }
-    .modal-row label { display: block; font-size: 12px; color: var(--mute); margin-bottom: 4px; }
-    .modal-row input, .modal-row select {
-      width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+ /* 下部ドック */
+    .dock {
+      position: sticky;
+      bottom: 8px;
+      z-index: 15;
+      margin-top: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 20px rgba(34, 39, 34, 0.14);
     }
-    .entry-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 14px; }
-    .entry-item {
+    .dock-top {
       display: flex; justify-content: space-between; align-items: center;
-      background: var(--washi); padding: 6px 10px; border-radius: 8px; font-size: 13px;
+      flex-wrap: wrap; gap: 6px; font-size: 12px; margin-bottom: 8px;
     }
+    .dock-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    @media (max-width: 640px) {
-      .day-cell { min-height: 92px; padding: 4px; }
-      .chip { width: 22px; height: 22px; font-size: 11px; }
+    @media (max-width: 600px) {
+      .day-cell, .day-cell.empty { min-height: 112px; padding: 3px; }
+      .chip { width: 18px; height: 18px; font-size: 9px; }
+      .preset-btn { width: 34px; height: 34px; font-size: 13px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <div class="logo-badge">やま<br>ぶき</div>
-      <div>
-        <h1>やまぶきシフト</h1>
-        <span id="syncBadge" class="sync-pill offline">ローカル保存中</span>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="hanko">やま<br>ぶき</div>
+        <div>
+          <h1 class="brand-title">やまぶきシフト</h1>
+          <div class="brand-sub">
+            <span id="syncPill" class="pill gold">ローカル保存中</span>
+            <span id="modePill" class="pill">編集可</span>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="controls">
-      <button class="btn" id="prevMonth">◀ 前月</button>
-      <strong id="monthLabel">2027年1月</strong>
-      <button class="btn" id="nextMonth">翌月 ▶</button>
-      <button class="btn" id="copyEditLink">編集リンク</button>
-      <button class="btn" id="copyViewLink">閲覧リンク</button>
-      <button class="btn" id="exportJson">JSON書出</button>
-      <label class="btn" style="cursor:pointer;">
-        JSON読込<input type="file" id="importJson" accept="application/json" hidden />
-      </label>
+
+      <div class="month-nav">
+        <button class="btn" id="prevMonth">&lt;</button>
+        <div class="month-label" id="monthLabel">2027年1月</div>
+        <button class="btn" id="nextMonth">&gt;</button>
+        <button class="btn" id="copyEdit">編集リンク</button>
+        <button class="btn" id="copyView">閲覧リンク</button>
+        <button class="btn" id="exportJson">書出</button>
+        <label class="btn" style="cursor:pointer;">
+          読込<input type="file" id="importJson" accept="application/json" hidden />
+        </label>
+      </div>
     </div>
   </header>
 
   <main>
-    <div class="bar">
-      <div class="legend">
-        <span class="l-green">常盤緑：確定</span>
-        <span class="l-gold">山吹：希望・調整</span>
-        <span class="l-red">朱色：休み・ケ付記</span>
+    <section class="panel">
+      <div class="panel-label">
+        <span>丸文字プリセット（タップで選択 → 昼/夜タップで追加・解除）</span>
+        <span id="targetInfo" style="font-weight:800;color:var(--green);">入力先: 2027-01-01（昼）</span>
       </div>
-      <div class="room-box">
-        <span>合言葉（ルーム）:</span>
-        <input type="text" id="roomInput" />
-        <button class="btn" id="switchRoomBtn">切替</button>
-        <span id="modeLabel" style="font-weight:700;"></span>
+
+      <div class="preset-row" id="presetRow"></div>
+
+      <div class="panel-label"><span>上部・メモ用タグ</span></div>
+      <div class="tag-row" id="tagRow">
+        <button type="button" class="tag-btn" data-tag="ケ">ケ（上部）</button>
+        <button type="button" class="tag-btn" data-tag="10">10</button>
+        <button type="button" class="tag-btn" data-tag="休">休</button>
+        <button type="button" class="tag-btn" data-tag="昼のみ">昼のみ</button>
       </div>
-    </div>
+
+      <div class="input-grid">
+        <input type="text" id="customInput" class="text-input" placeholder="好きな丸文字やメモ（例：な、早番、△）" />
+        <button type="button" class="action-btn" id="addCircleBtn">丸に<br>追加</button>
+        <button type="button" class="action-btn sub" id="addMemoBtn">メモに<br>追加</button>
+      </div>
+
+      <div class="sub-controls">
+        <div class="room-inline">
+          <span>合言葉:</span>
+          <input type="text" id="roomInput" />
+          <button type="button" class="btn" id="switchRoomBtn">切替</button>
+        </div>
+        <div style="color:var(--mute);">
+          昼＝山吹和紙 ／ 夜＝藍鼠和紙
+        </div>
+      </div>
+    </section>
 
     <div class="dow-grid">
       <div class="dow sun">日</div>
@@ -197,114 +384,85 @@
       <div class="dow">金</div>
       <div class="dow sat">土</div>
     </div>
-    <div class="cal-grid" id="calGrid" style="margin-top:6px;"></div>
+    <div class="cal-grid" id="calGrid" style="margin-top:5px;"></div>
+
+    <section class="dock">
+      <div class="dock-top">
+        <strong id="selectedText">選択中: 2027-01-01（昼）</strong>
+        <span id="summaryText" style="color:var(--mute);"></span>
+      </div>
+      <div class="dock-btns">
+        <button type="button" class="btn" id="toggleKeBtn">ケ 切替</button>
+        <button type="button" class="btn" id="add10Btn">+10</button>
+        <button type="button" class="btn" id="addRestBtn">+休</button>
+        <button type="button" class="btn btn-green" id="copyLineBtn">LINE用テキストコピー</button>
+        <button type="button" class="btn btn-red" id="clearDayBtn">この日をクリア</button>
+      </div>
+    </section>
   </main>
-
-  <dialog id="dayDialog">
-    <form method="dialog">
-      <h3 id="dialogTitle" style="margin:0 0 10px;"></h3>
-
-      <div class="modal-row">
-        <label>日のメモ（例：休、昼のみ）</label>
-        <input type="text" id="dayNoteInput" placeholder="休" />
-      </div>
-
-      <div class="entry-list" id="entryList"></div>
-
-      <div id="editFields">
-        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;" class="modal-row">
-          <div>
-            <label>丸の中の文字</label>
-            <input type="text" id="memberInput" placeholder="あ / ま / 休" maxlength="4" />
-          </div>
-          <div>
-            <label>上の付記（ケ等）</label>
-            <input type="text" id="topMarkInput" placeholder="ケ" maxlength="4" />
-          </div>
-          <div>
-            <label>数字・時間（10等）</label>
-            <input type="text" id="subInput" placeholder="10" maxlength="6" />
-          </div>
-        </div>
-
-        <div class="modal-row">
-          <label>和風カラー</label>
-          <select id="colorSelect">
-            <option value="green">常盤緑（確定・出勤）</option>
-            <option value="gold">山吹（希望・調整）</option>
-            <option value="red">朱色（休み・重要）</option>
-          </select>
-        </div>
-      </div>
-
-      <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
-        <button type="button" class="btn btn-green" id="addEntryBtn">＋ 丸を追加</button>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn" id="saveNoteBtn">メモ保存</button>
-          <button class="btn" value="cancel">閉じる</button>
-        </div>
-      </div>
-    </form>
-  </dialog>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    // ▼ あとでSupabaseを有効にするときだけ、この2行を書き換えます
+    // ▼ Supabase連携を使う場合はここにURLとanon keyを入れる
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
 
+    const PRESETS = ["あ", "ゆ", "き", "ま", "り", "大", "ち", "と"];
     const params = new URLSearchParams(location.search);
-    let roomId = (params.get("room") || "yamabuki-main").trim() || "yamabuki-main";
+    const roomId = (params.get("room") || "yamabuki-main").trim() || "yamabuki-main";
     const isReadOnly = params.get("mode") === "view";
 
-    const hasCloud = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-    const supabase = hasCloud ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const supabase = (SUPABASE_URL && SUPABASE_ANON_KEY)
+      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let year = 2027;
+    let month = 0; // 0=1月
+    let selectedDate = "2027-01-01";
+    let selectedSlot = "day"; // "day" | "night"
+    let selectedPreset = "き";
+    let activeTag = "";
+    let state = {};
     let channel = null;
 
-    const localKey = () => `yamabuki_shift_${roomId}`;
-    let state = {};
-    let currentYear = 2027;
-    let currentMonth = 0;
-    let activeKey = null;
+    const storageKey = () => `yamabuki_v2_${roomId}`;
 
-    const calGrid = document.getElementById("calGrid");
-    const monthLabel = document.getElementById("monthLabel");
-    const dialog = document.getElementById("dayDialog");
-    const syncBadge = document.getElementById("syncBadge");
-    const roomInput = document.getElementById("roomInput");
-    const modeLabel = document.getElementById("modeLabel");
-
-    roomInput.value = roomId;
-    modeLabel.textContent = isReadOnly ? "（閲覧のみ）" : "（編集可）";
-    if (isReadOnly) {
-      document.getElementById("editFields").style.display = "none";
-      document.getElementById("addEntryBtn").style.display = "none";
-      document.getElementById("saveNoteBtn").style.display = "none";
-      document.getElementById("dayNoteInput").disabled = true;
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
-    function setSyncStatus(text, type = "offline") {
-      syncBadge.textContent = text;
-      syncBadge.className = `sync-pill ${type}`;
+    function ensureDay(key) {
+      if (!state[key]) {
+        state[key] = {
+          day: { circles: [], memo: "" },
+          night: { circles: [], memo: "" }
+        };
+      }
+      return state[key];
+    }
+
+    function setSyncPill(text, cls = "gold") {
+      const el = document.getElementById("syncPill");
+      el.textContent = text;
+      el.className = `pill ${cls}`;
     }
 
     function saveLocal() {
-      localStorage.setItem(localKey(), JSON.stringify(state));
+      localStorage.setItem(storageKey(), JSON.stringify(state));
     }
 
-    function loadLocal() {
-      return JSON.parse(localStorage.getItem(localKey()) || "{}");
-    }
-
-    async function loadRoomData() {
-      state = loadLocal();
+    async function loadData() {
+      state = JSON.parse(localStorage.getItem(storageKey()) || "{}");
       if (!supabase) {
-        setSyncStatus("ローカル保存中", "offline");
+        setSyncPill("ローカル保存中", "gold");
         render();
         return;
       }
-      setSyncStatus("同期中...", "offline");
+      setSyncPill("同期中...", "gold");
       const { data, error } = await supabase
         .from("shifts")
         .select("date_key, note, entries")
@@ -312,209 +470,306 @@
 
       if (error) {
         console.error(error);
-        setSyncStatus("同期エラー（ローカル表示）", "error");
+        setSyncPill("同期エラー", "red");
         render();
         return;
       }
-
       const next = {};
       for (const row of data || []) {
-        next[row.date_key] = { note: row.note || "", entries: row.entries || [] };
+        const e = row.entries || {};
+        if (e.day || e.night) {
+          next[row.date_key] = {
+            day: { circles: e.day?.circles || [], memo: e.day?.memo || "" },
+            night: { circles: e.night?.circles || [], memo: e.night?.memo || "" }
+          };
+        } else {
+          next[row.date_key] = {
+            day: { circles: Array.isArray(e) ? e : [], memo: row.note || "" },
+            night: { circles: [], memo: "" }
+          };
+        }
       }
       state = next;
       saveLocal();
-      setSyncStatus(`共有同期中: ${roomId}`, "green");
+      setSyncPill(`共有同期中: ${roomId}`, "");
       render();
     }
 
-    async function upsertDay(dateKey) {
+    async function syncDay(dateKey) {
       if (isReadOnly) return;
       saveLocal();
       if (!supabase) return;
-
-      const dayData = state[dateKey] || { note: "", entries: [] };
-      const hasContent = Boolean(dayData.note) || (dayData.entries && dayData.entries.length > 0);
-
-      setSyncStatus("保存中...", "offline");
-      const res = hasContent
+      const d = ensureDay(dateKey);
+      const hasAny = d.day.circles.length || d.day.memo || d.night.circles.length || d.night.memo;
+      setSyncPill("保存中...", "gold");
+      const res = hasAny
         ? await supabase.from("shifts").upsert({
             room_id: roomId,
             date_key: dateKey,
-            note: dayData.note || "",
-            entries: dayData.entries || [],
+            note: [d.day.memo, d.night.memo].filter(Boolean).join(" / "),
+            entries: d,
             updated_at: new Date().toISOString()
           })
         : await supabase.from("shifts").delete().eq("room_id", roomId).eq("date_key", dateKey);
-
-      if (res.error) {
-        console.error(res.error);
-        setSyncStatus("保存失敗（再試行要）", "error");
-      } else {
-        setSyncStatus(`共有同期中: ${roomId}`, "green");
-      }
+      setSyncPill(res.error ? "保存失敗" : `共有同期中: ${roomId}`, res.error ? "red" : "");
     }
 
     function subscribeRealtime() {
-      if (channel) {
-        supabase?.removeChannel(channel);
-        channel = null;
-      }
       if (!supabase) return;
-
+      if (channel) supabase.removeChannel(channel);
       channel = supabase
-        .channel(`shifts:${roomId}`)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "shifts", filter: `room_id=eq.${roomId}` },
-          () => loadRoomData()
-        )
+        .channel(`yamabuki:${roomId}`)
+        .on("postgres_changes", { event: "*", schema: "public", table: "shifts", filter: `room_id=eq.${roomId}` }, () => loadData())
         .subscribe();
     }
 
-    function pad(n) { return String(n).padStart(2, "0"); }
+    function buildPresets() {
+      const row = document.getElementById("presetRow");
+      row.innerHTML = "";
+      PRESETS.forEach(ch => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `preset-btn ${selectedPreset === ch ? "active" : ""}`;
+        b.textContent = ch;
+        b.addEventListener("click", () => {
+          selectedPreset = ch;
+          buildPresets();
+        });
+        row.appendChild(b);
+      });
+    }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    function renderSlotHtml(dateKey, slotName) {
+      const d = ensureDay(dateKey)[slotName];
+      const isActive = selectedDate === dateKey && selectedSlot === slotName;
+      const label = slotName === "day" ? "昼" : "夜";
+      return `
+        <div class="slot ${slotName} ${isActive ? "active-slot" : ""}" data-date="${dateKey}" data-slot="${slotName}">
+          <div class="slot-label"><span>${label}</span></div>
+          <div class="chips">
+            ${d.circles.map(c => `
+              <div class="chip-wrap">
+                ${c.top ? `<span class="chip-top">${esc(c.top)}</span>` : ""}
+                <span class="chip ${c.ke ? "ke" : ""}">${esc(c.text)}</span>
+                ${c.sub ? `<span class="chip-sub">${esc(c.sub)}</span>` : ""}
+              </div>
+            `).join("")}
+          </div>
+          ${d.memo ? `<div class="slot-memo">${esc(d.memo)}</div>` : ""}
+        </div>
+      `;
     }
 
     function render() {
-      monthLabel.textContent = `${currentYear}年${currentMonth + 1}月`;
-      calGrid.innerHTML = "";
+      document.getElementById("monthLabel").textContent = `${year}年${month + 1}月`;
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
 
-      const firstDow = new Date(currentYear, currentMonth, 1).getDay();
-      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const firstDow = new Date(year, month, 1).getDay();
+      const days = new Date(year, month + 1, 0).getDate();
 
       for (let i = 0; i < firstDow; i++) {
         const empty = document.createElement("div");
         empty.className = "day-cell empty";
-        calGrid.appendChild(empty);
+        grid.appendChild(empty);
       }
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const key = `${currentYear}-${pad(currentMonth + 1)}-${pad(d)}`;
-        const data = state[key] || { note: "", entries: [] };
-        const dow = new Date(currentYear, currentMonth, d).getDay();
+      for (let day = 1; day <= days; day++) {
+        const key = `${year}-${pad(month + 1)}-${pad(day)}`;
+        const dow = new Date(year, month, day).getDay();
+        const data = ensureDay(key);
+        const isRest = (data.day.memo + data.night.memo).includes("休");
 
         const cell = document.createElement("div");
-        cell.className = "day-cell";
+        cell.className = `day-cell ${selectedDate === key ? "selected" : ""}`;
         cell.innerHTML = `
-          <div class="day-top">
-            <span class="day-num ${dow === 0 ? "sun" : dow === 6 ? "sat" : ""}">${d}</span>
-            ${data.note ? `<span class="day-note">${escapeHtml(data.note)}</span>` : ""}
+          <div class="day-head">
+            <span class="day-num ${dow === 0 ? "sun" : dow === 6 ? "sat" : ""}">${day}</span>
+            ${isRest ? `<span class="day-badge">休</span>` : ""}
           </div>
-          <div class="chips">
-            ${(data.entries || []).map(e => `
-              <div class="chip-wrap">
-                ${e.top ? `<span class="chip-top">${escapeHtml(e.top)}</span>` : ""}
-                <span class="chip ${e.color || "green"}">${escapeHtml(e.text || "○")}</span>
-                ${e.sub ? `<span class="chip-sub">${escapeHtml(e.sub)}</span>` : ""}
-              </div>
-            `).join("")}
-          </div>
+          ${renderSlotHtml(key, "day")}
+          ${renderSlotHtml(key, "night")}
         `;
-        cell.addEventListener("click", () => openDay(key, d));
-        calGrid.appendChild(cell);
-      }
-    }
 
-    function openDay(key, day) {
-      activeKey = key;
-      const data = state[key] || { note: "", entries: [] };
-      document.getElementById("dialogTitle").textContent = `${currentYear}年${currentMonth + 1}月${day}日`;
-      document.getElementById("dayNoteInput").value = data.note || "";
-      renderEntries(data.entries || []);
-      dialog.showModal();
-    }
+        cell.querySelectorAll(".slot").forEach(slotEl => {
+          slotEl.addEventListener("click", async () => {
+            const clickedDate = slotEl.dataset.date;
+            const clickedSlot = slotEl.dataset.slot;
+            const alreadySelected = selectedDate === clickedDate && selectedSlot === clickedSlot;
+            selectedDate = clickedDate;
+            selectedSlot = clickedSlot;
 
-    function renderEntries(entries) {
-      const list = document.getElementById("entryList");
-      if (!entries.length) {
-        list.innerHTML = `<div style="font-size:12px;color:var(--mute);">まだ丸がありません</div>`;
-        return;
-      }
-      list.innerHTML = entries.map((e, idx) => `
-        <div class="entry-item">
-          <span>${e.top ? `[${escapeHtml(e.top)}] ` : ""}<strong>${escapeHtml(e.text)}</strong> ${e.sub ? `(${escapeHtml(e.sub)})` : ""}</span>
-          ${isReadOnly ? "" : `<button type="button" class="btn btn-red" style="padding:3px 8px;font-size:12px;" data-del="${idx}">削除</button>`}
-        </div>
-      `).join("");
-
-      list.querySelectorAll("[data-del]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const idx = Number(btn.dataset.del);
-          state[activeKey].entries.splice(idx, 1);
-          renderEntries(state[activeKey].entries);
-          render();
-          await upsertDay(activeKey);
+            if (alreadySelected && !isReadOnly && selectedPreset) {
+              await toggleCircle(clickedDate, clickedSlot, selectedPreset);
+            } else {
+              render();
+            }
+          });
         });
+
+        grid.appendChild(cell);
+      }
+
+      updateDock();
+    }
+
+    function updateDock() {
+      const slotLabel = selectedSlot === "day" ? "昼" : "夜";
+      document.getElementById("targetInfo").textContent = `入力先: ${selectedDate}（${slotLabel}）`;
+      document.getElementById("selectedText").textContent = `選択中: ${selectedDate}（${slotLabel}）`;
+
+      const d = ensureDay(selectedDate);
+      const names = [...d.day.circles.map(c => c.text), ...d.night.circles.map(c => c.text)];
+      document.getElementById("summaryText").textContent = names.join("・");
+    }
+
+    async function toggleCircle(dateKey, slotName, text) {
+      if (isReadOnly) return;
+      const list = ensureDay(dateKey)[slotName].circles;
+      const idx = list.findIndex(c => c.text === text && !c.top && !c.sub);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        list.push({
+          text,
+          top: activeTag === "ケ" ? "ケ" : "",
+          sub: activeTag === "10" ? "10" : "",
+          ke: activeTag === "ケ"
+        });
+      }
+      render();
+      await syncDay(dateKey);
+    }
+
+    // タグ選択
+    document.querySelectorAll(".tag-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tag = btn.dataset.tag;
+        activeTag = activeTag === tag ? "" : tag;
+        document.querySelectorAll(".tag-btn").forEach(b => b.classList.toggle("active", b.dataset.tag === activeTag));
       });
-    }
-
-    document.getElementById("addEntryBtn").addEventListener("click", async () => {
-      if (!activeKey || isReadOnly) return;
-      const text = document.getElementById("memberInput").value.trim() || "○";
-      const top = document.getElementById("topMarkInput").value.trim();
-      const sub = document.getElementById("subInput").value.trim();
-      const color = document.getElementById("colorSelect").value;
-
-      state[activeKey] = state[activeKey] || { note: "", entries: [] };
-      state[activeKey].entries.push({ text, top, sub, color });
-
-      document.getElementById("memberInput").value = "";
-      document.getElementById("topMarkInput").value = "";
-      document.getElementById("subInput").value = "";
-
-      renderEntries(state[activeKey].entries);
-      render();
-      await upsertDay(activeKey);
     });
 
-    document.getElementById("saveNoteBtn").addEventListener("click", async () => {
-      if (!activeKey || isReadOnly) return;
-      state[activeKey] = state[activeKey] || { note: "", entries: [] };
-      state[activeKey].note = document.getElementById("dayNoteInput").value.trim();
+    // 丸に追加
+    document.getElementById("addCircleBtn").addEventListener("click", async () => {
+      if (isReadOnly) return;
+      const input = document.getElementById("customInput");
+      const text = input.value.trim() || selectedPreset || "○";
+      const list = ensureDay(selectedDate)[selectedSlot].circles;
+      list.push({
+        text,
+        top: activeTag === "ケ" ? "ケ" : "",
+        sub: activeTag === "10" ? "10" : "",
+        ke: activeTag === "ケ"
+      });
+      input.value = "";
       render();
-      await upsertDay(activeKey);
+      await syncDay(selectedDate);
     });
 
+    // メモに追加
+    document.getElementById("addMemoBtn").addEventListener("click", async () => {
+      if (isReadOnly) return;
+      const input = document.getElementById("customInput");
+      const text = input.value.trim() || activeTag;
+      if (!text) return;
+      const slot = ensureDay(selectedDate)[selectedSlot];
+      slot.memo = slot.memo ? `${slot.memo} / ${text}` : text;
+      input.value = "";
+      render();
+      await syncDay(selectedDate);
+    });
+
+    // 下部クイック操作
+    document.getElementById("toggleKeBtn").addEventListener("click", async () => {
+      if (isReadOnly) return;
+      const list = ensureDay(selectedDate)[selectedSlot].circles;
+      if (!list.length) return;
+      const last = list[list.length - 1];
+      last.ke = !last.ke;
+      last.top = last.ke ? "ケ" : "";
+      render();
+      await syncDay(selectedDate);
+    });
+
+    document.getElementById("add10Btn").addEventListener("click", async () => {
+      if (isReadOnly) return;
+      const list = ensureDay(selectedDate)[selectedSlot].circles;
+      if (!list.length) return;
+      const last = list[list.length - 1];
+      last.sub = last.sub === "10" ? "" : "10";
+      render();
+      await syncDay(selectedDate);
+    });
+
+    document.getElementById("addRestBtn").addEventListener("click", async () => {
+      if (isReadOnly) return;
+      const slot = ensureDay(selectedDate)[selectedSlot];
+      slot.memo = slot.memo.includes("休") ? slot.memo : (slot.memo ? `${slot.memo} 休` : "休");
+      render();
+      await syncDay(selectedDate);
+    });
+
+    document.getElementById("clearDayBtn").addEventListener("click", async () => {
+      if (isReadOnly) return;
+      delete state[selectedDate];
+      render();
+      await syncDay(selectedDate);
+    });
+
+    document.getElementById("copyLineBtn").addEventListener("click", async () => {
+      const days = new Date(year, month + 1, 0).getDate();
+      const lines = [`【やまぶきシフト ${year}年${month + 1}月（${roomId}）】`];
+      for (let day = 1; day <= days; day++) {
+        const key = `${year}-${pad(month + 1)}-${pad(day)}`;
+        const d = state[key];
+        if (!d) continue;
+        const fmt = (s) => {
+          const c = s.circles.map(x => `${x.top ? `[${x.top}]` : ""}${x.text}${x.sub ? `(${x.sub})` : ""}`).join("");
+          return [c, s.memo].filter(Boolean).join(" ");
+        };
+        const dayStr = fmt(d.day);
+        const nightStr = fmt(d.night);
+        if (dayStr || nightStr) {
+          lines.push(`${day}日: 昼[${dayStr || "-"}] 夜[${nightStr || "-"}]`);
+        }
+      }
+      await navigator.clipboard.writeText(lines.join("\n"));
+      alert("LINE用テキストをコピーしました");
+    });
+
+    // 月移動・ルーム切替・リンク共有・JSON
     document.getElementById("prevMonth").addEventListener("click", () => {
-      currentMonth--;
-      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-      render();
+      month--; if (month < 0) { month = 11; year--; } render();
     });
-
     document.getElementById("nextMonth").addEventListener("click", () => {
-      currentMonth++;
-      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-      render();
+      month++; if (month > 11) { month = 0; year++; } render();
     });
 
+    document.getElementById("roomInput").value = roomId;
     document.getElementById("switchRoomBtn").addEventListener("click", () => {
-      const nextRoom = roomInput.value.trim() || "yamabuki-main";
-      const url = new URL(location.href);
-      url.searchParams.set("room", nextRoom);
-      location.href = url.toString();
+      const next = document.getElementById("roomInput").value.trim() || "yamabuki-main";
+      const u = new URL(location.href);
+      u.searchParams.set("room", next);
+      location.href = u.toString();
     });
 
-    async function copyShareUrl(mode) {
-      const url = new URL(location.href);
-      url.searchParams.set("room", roomId);
-      if (mode === "view") url.searchParams.set("mode", "view");
-      else url.searchParams.delete("mode");
-      await navigator.clipboard.writeText(url.toString());
-      alert(mode === "view" ? "閲覧専用リンクをコピーしました" : "編集用リンクをコピーしました");
+    async function copyShare(mode) {
+      const u = new URL(location.href);
+      u.searchParams.set("room", roomId);
+      if (mode === "view") u.searchParams.set("mode", "view");
+      else u.searchParams.delete("mode");
+      await navigator.clipboard.writeText(u.toString());
+      alert(mode === "view" ? "閲覧リンクをコピーしました" : "編集リンクをコピーしました");
     }
-
-    document.getElementById("copyEditLink").addEventListener("click", () => copyShareUrl("edit"));
-    document.getElementById("copyViewLink").addEventListener("click", () => copyShareUrl("view"));
+    document.getElementById("copyEdit").addEventListener("click", () => copyShare("edit"));
+    document.getElementById("copyView").addEventListener("click", () => copyShare("view"));
 
     document.getElementById("exportJson").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `yamabuki-${roomId}-${currentYear}-${pad(currentMonth + 1)}.json`;
+      a.download = `yamabuki-${roomId}-${year}-${pad(month + 1)}.json`;
       a.click();
     });
 
@@ -527,20 +782,14 @@
       saveLocal();
       render();
       if (supabase) {
-        for (const [dateKey, dayData] of Object.entries(imported)) {
-          await supabase.from("shifts").upsert({
-            room_id: roomId,
-            date_key: dateKey,
-            note: dayData?.note || "",
-            entries: dayData?.entries || [],
-            updated_at: new Date().toISOString()
-          });
-        }
+        for (const k of Object.keys(imported)) await syncDay(k);
       }
       alert("JSONを読み込みました");
     });
 
-    await loadRoomData();
+    document.getElementById("modePill").textContent = isReadOnly ? "閲覧のみ" : "編集可";
+    buildPresets();
+    await loadData();
     subscribeRealtime();
   </script>
 </body>

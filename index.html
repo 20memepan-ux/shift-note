@@ -248,6 +248,41 @@
   margin-right: 3px;
   opacity: 0.75;
 }
+.day, .day-cell {
+  min-height: 116px;
+  height: auto;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px;
+}
+
+.shift-day, .shift-night {
+  min-height: 44px;
+  flex: 1 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.shift-day *, .shift-night * {
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.1;
+}
+
+.shift-slot.is-active,
+.shift-day.is-active,
+.shift-night.is-active {
+  outline: 2px solid #3d5a4c;
+  outline-offset: -1px;
+}
 
   </style>
 </head>
@@ -385,6 +420,7 @@
         };
       });
     }
+let selectedSlot = "day"; // "day" または "night"
 
     function renderCalendar() {
       document.getElementById("monthLabel").textContent = `${year}年${month + 1}月`;
@@ -445,6 +481,15 @@ daySlot.className = "shift-slot shift-day";
 daySlot.dataset.label = "昼";
 daySlot.appendChild(circles);
 cell.appendChild(daySlot);
+        
+daySlot.onclick = (e) => {
+  e.stopPropagation();
+  selectedKey = key;
+  selectedSlot = "day";
+  applyToolToDay(key);
+  render();
+};
+
 
 const nightSlot = document.createElement("div");
 nightSlot.className = "shift-slot shift-night";
@@ -456,6 +501,14 @@ if (data.notes.length) {
   nightSlot.appendChild(note);
 }
 cell.appendChild(nightSlot);
+  cell.appendChild(nightSlot);
+  nightSlot.onclick = (e) => {
+    e.stopPropagation();
+    selectedKey = key;
+    selectedSlot = "night";
+    applyToolToDay(key);
+    render();
+  };
 
 grid.appendChild(cell);
 

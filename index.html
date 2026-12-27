@@ -16,26 +16,28 @@
     .btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap}
     .btn.on,.btn-g{background:var(--g);color:#fff;border-color:var(--g)}
     .pre{width:34px;height:34px;border-radius:50%}
-    .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+    .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:start}
     .dow{text-align:center;font-size:12px;font-weight:800;padding:4px;background:var(--gs);border-radius:6px}
-    .cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;min-height:118px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+    .cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;min-height:112px;display:flex;flex-direction:column;gap:3px}
     .cell.sel{border:2px solid var(--g)}
-    .head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;gap:2px}
-    .ke{background:var(--red);color:#fff;padding:0 4px;border-radius:3px;font-size:9px;white-space:nowrap;flex-shrink:0}
-    .slot{flex:1;border-radius:6px;padding:3px;cursor:pointer;min-height:46px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+    .head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;gap:2px;flex-wrap:wrap}
+    .marks{display:inline-flex;gap:2px;align-items:center}
+    .ke{background:var(--red);color:#fff;padding:0 4px;border-radius:3px;font-size:9px;white-space:nowrap;line-height:1.35}
+    .ten-h{background:var(--gold);color:#1f241f;padding:0 4px;border-radius:3px;font-size:9px;white-space:nowrap;line-height:1.35;font-weight:900}
+    .slot{border-radius:6px;padding:3px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:2px}
     .day{background:#f8efe0}.night{background:#e8edf2}.slot.act{outline:2px solid var(--gold)}
     .slabel{display:flex;justify-content:space-between;align-items:center;gap:2px;font-size:9px;font-weight:800}
-    .pill{background:var(--gold);color:#1f241f;padding:1px 4px;border-radius:4px;font-size:9px;white-space:nowrap;flex-shrink:0}
-    .chips{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
-    .chip-wrap{display:inline-flex;align-items:center;gap:2px;max-width:100%}
-    .chip{width:20px;height:20px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:9px;font-weight:800;flex-shrink:0}
+    .pill{background:var(--gold);color:#1f241f;padding:0 3px;border-radius:4px;font-size:8px;white-space:nowrap;line-height:1.4}
+    .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;justify-items:center}
+    .chip{width:19px;height:19px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:9px;font-weight:800}
     .view-week .grid{gap:6px}
-    .view-week .cell{min-height:240px;padding:6px}
-    .view-week .head{font-size:14px}
-    .view-week .slot{padding:6px;gap:5px}
+    .view-week .cell{min-height:190px;padding:5px}
+    .view-week .head{font-size:13px}
+    .view-week .slot{padding:5px;gap:4px}
     .view-week .slabel{font-size:11px}
-    .view-week .chip{width:28px;height:28px;font-size:13px}
-    .view-week .pill{font-size:10px;padding:1px 6px}
+    .view-week .chips{grid-template-columns:repeat(2,max-content);gap:4px;justify-content:center}
+    .view-week .chip{width:26px;height:26px;font-size:12px}
+    .view-week .pill{font-size:9px;padding:0 4px}
     .dock{position:sticky;bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:10px}
   </style>
 </head>
@@ -67,8 +69,8 @@
         <button class="btn btn-g" id="line">LINEコピー</button><button class="btn" id="clr" style="color:var(--red)">クリア</button>
       </div>
     </section>
-  </main>
-    <script type="module">
+  </main> 
+  <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const URL_SB = "", KEY_SB = ""; // Supabase設定時に記入
     const PRE = ["あ","ゆ","き","ま","り","大","ち","と"], p = new URLSearchParams(location.search);
@@ -78,7 +80,7 @@
     let sDate = "2027-01-01", sSlot = "day", pre = "き", tag = "", state = {};
     const pad = n => String(n).padStart(2, "0"), lKey = () => `yb_${room}`;
     const fmtDate = dt => `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
-    const dayObj = k => (state[k] ??= { ke:false, day:{c:[]}, night:{c:[],h:false} });
+    const dayObj = k => (state[k] ??= { ke:false, ten:false, day:{c:[]}, night:{c:[],h:false} });
 
     async function load() {
       state = JSON.parse(localStorage.getItem(lKey()) || "{}");
@@ -92,7 +94,7 @@
       if (ro) return; localStorage.setItem(lKey(), JSON.stringify(state));
       if (!sb) return;
       const d = dayObj(k);
-      (d.ke || d.night.h || d.day.c.length || d.night.c.length)
+      (d.ke || d.ten || d.night.h || d.day.c.length || d.night.c.length)
         ? await sb.from("shifts").upsert({ room_id:room, date_key:k, note:d.ke?"ケ":"", entries:d, updated_at:new Date().toISOString() })
         : await sb.from("shifts").delete().eq("room_id", room).eq("date_key", k);
     }
@@ -119,18 +121,24 @@
       for (const dt of dates) {
         const k = fmtDate(dt), obj = dayObj(k), el = document.createElement("div");
         el.className = `cell ${sDate===k?"sel":""}`;
+        const hasTen = obj.ten || obj.day.c.some(x=>x.t10) || obj.night.c.some(x=>x.t10);
         const slot = (sn, lbl) => {
           const s = obj[sn], h = sn==="night" && s.h;
           const hBadge = h ? `<span class="pill">${view==="week"?"昼のみ":"昼"}</span>` : "";
           return `<div class="slot ${sn} ${sDate===k&&sSlot===sn?"act":""}" data-k="${k}" data-s="${sn}">
             <div class="slabel"><span>${lbl}</span>${hBadge}</div>
-            <div class="chips">${s.c.map(x=>`<span class="chip-wrap"><span class="chip">${x.text}</span>${x.t10?`<span class="pill">10</span>`:""}</span>`).join("")}</div></div>`;
+            <div class="chips">${s.c.map(x=>`<span class="chip">${x.text}</span>`).join("")}</div></div>`;
         };
         const label = view === "week" ? `${dt.getMonth()+1}/${dt.getDate()}` : String(dt.getDate());
-        el.innerHTML = `<div class="head"><span>${label}</span>${obj.ke?`<span class="ke">ケ</span>`:""}</div>${slot("day","昼")}${slot("night","夜")}`;
+        const marks = `${obj.ke?`<span class="ke">ケ</span>`:""}${hasTen?`<span class="ten-h">10</span>`:""}`;
+        el.innerHTML = `<div class="head"><span>${label}</span><span class="marks">${marks}</span></div>${slot("day","昼")}${slot("night","夜")}`;
         el.querySelectorAll(".slot").forEach(x => x.onclick = async () => {
           const again = sDate===x.dataset.k && sSlot===x.dataset.s; sDate=x.dataset.k; sSlot=x.dataset.s;
-          if (again && !ro) { const list = dayObj(sDate)[sSlot].c, i = list.findIndex(v=>v.text===pre&&!v.t10); i>=0?list.splice(i,1):list.push({text:pre,t10:tag==="10"}); await save(sDate); }
+          if (again && !ro) {
+            const o = dayObj(sDate), list = o[sSlot].c, i = list.findIndex(v=>v.text===pre);
+            if (i>=0) list.splice(i,1); else { list.push({text:pre,t10:tag==="10"}); if (tag==="10") o.ten=true; }
+            await save(sDate);
+          }
           render();
         });
         cal.appendChild(el);
@@ -143,21 +151,27 @@
     document.querySelectorAll(".tag").forEach(b => b.onclick = async () => {
       tag = tag===b.dataset.t ? "" : b.dataset.t; document.querySelectorAll(".tag").forEach(x=>x.classList.toggle("on",x.dataset.t===tag));
       if (ro) return; const d = dayObj(sDate);
-      if (tag==="ケ") d.ke=!d.ke; if (tag==="昼のみ") d.night.h=!d.night.h; await save(sDate); render();
+      if (tag==="ケ") d.ke=!d.ke; if (tag==="10") d.ten=!d.ten; if (tag==="昼のみ") d.night.h=!d.night.h; await save(sDate); render();
     });
     document.getElementById("add").onclick = async () => {
       if (ro) return; const inp = document.getElementById("custom"), t = inp.value.trim()||pre, d = dayObj(sDate);
-      if (tag==="ケ") d.ke=true; if (tag==="昼のみ") d.night.h=true; d[sSlot].c.push({text:t,t10:tag==="10"}); inp.value=""; await save(sDate); render();
+      if (tag==="ケ") d.ke=true; if (tag==="10") d.ten=true; if (tag==="昼のみ") d.night.h=true; d[sSlot].c.push({text:t,t10:tag==="10"}); inp.value=""; await save(sDate); render();
     };
     document.getElementById("tKe").onclick = async () => { if (!ro){ dayObj(sDate).ke=!dayObj(sDate).ke; await save(sDate); render(); } };
-    document.getElementById("t10").onclick = async () => { if (!ro){ const c=dayObj(sDate)[sSlot].c; if(c.length) c.at(-1).t10=!c.at(-1).t10; await save(sDate); render(); } };
+    document.getElementById("t10").onclick = async () => {
+      if (ro) return; const d = dayObj(sDate), c = d[sSlot].c;
+      const next = !(d.ten || c.some(x=>x.t10));
+      d.ten = next; c.forEach(x=>x.t10=next);
+      await save(sDate); render();
+    };
     document.getElementById("clr").onclick = async () => { if (!ro){ delete state[sDate]; await save(sDate); render(); } };
     document.getElementById("line").onclick = async () => {
       const last = new Date(y,m+1,0).getDate(), lines=[`【やまぶき ${y}/${m+1} (${room})】`];
       for (let d=1;d<=last;d++){ const k=`${y}-${pad(m+1)}-${pad(d)}`, o=state[k]; if(!o)continue;
-        const f=s=>(s?.c||[]).map(x=>x.text+(x.t10?"(10)":"")).join("");
+        const f=s=>(s?.c||[]).map(x=>x.text).join("");
         const n=[o.night?.h?"昼のみ":"",f(o.night)].filter(Boolean).join(" ");
-        if(o.ke||f(o.day)||n) lines.push(`${d}日${o.ke?"[ケ]":""}: 昼[${f(o.day)||"-"}] 夜[${n||"-"}]`);
+        const mk=`${o.ke?"[ケ]":""}${o.ten?"[10]":""}`;
+        if(mk||f(o.day)||n) lines.push(`${d}日${mk}: 昼[${f(o.day)||"-"}] 夜[${n||"-"}]`);
       }
       await navigator.clipboard.writeText(lines.join("\n")); alert("コピーしました");
     };

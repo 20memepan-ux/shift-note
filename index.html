@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2ec" />
+  <title>シフトノート</title>
+  <style>
+    :root {
+      --bg: #f5f2ec;
+      --card: #fcfbf8;
+      --ink: #2b2926;
+      --muted: #78726a;
+      --line: #dcd6cc;
+      --sun: #c85a4b;
+      --sat: #4a6fa5;
+      --accent: #3d5a4c;
+      --chip: #efeae2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 14px 12px 140px;
+    }
+    .app { max-width: 540px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .title { font-size: 18px; font-weight: 700; }
+    .month-nav { display: flex; align-items: center; gap: 8px; }
+    .month-nav button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .month-label { font-weight: 700; font-size: 15px; min-width: 96px; text-align: center; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .row + .row { margin-top: 8px; }
+    .label { font-size: 12px; color: var(--muted); width: 100%; }
+
+    .circle-btn, .tag-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tag-btn {
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: var(--chip);
+    }
+    .circle-btn.active, .tag-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .custom-add { display: flex; gap: 6px; margin-top: 8px; }
+    .custom-add input {
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .custom-add button {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cal-head, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+    .cal-head div {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 0;
+      color: var(--muted);
+    }
+    .cal-head div:first-child { color: var(--sun); }
+    .cal-head div:last-child { color: var(--sat); }
+
+    .cal-grid {
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .cell {
+      min-height: 92px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .cell.empty { background: #f6f4ef; cursor: default; }
+    .cell.selected { outline: 2px solid var(--accent); outline-offset: -2px; background: #f4f8f5; }
+    .cell-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      line-height: 1.1;
+    }
+    .day-num { font-weight: 700; }
+    .sun { color: var(--sun); }
+    .sat { color: var(--sat); }
+    .ke-badge {
+      font-weight: 800;
+      color: var(--accent);
+      background: #e6efe9;
+      border-radius: 4px;
+      padding: 0 3px;
+    }
+    .circles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+    .mini-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.2px solid var(--ink);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .mini-circle.red { border-color: var(--sun); color: var(--sun); }
+    .cell-note {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.2;
+      word-break: break-all;
+      margin-top: auto;
+    }
+
+    .dock {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(252, 251, 248, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      padding: 10px 12px 16px;
+    }
+    .dock-inner { max-width: 540px; margin: 0 auto; }
+    .dock-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .dock-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dock-actions button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .dock-actions .danger { color: var(--sun); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="title">シフトノート</div>
+      <div class="month-nav">
+        <button type="button" id="prevMonth">＜</button>
+        <div class="month-label" id="monthLabel">2027年1月</div>
+        <button type="button" id="nextMonth">＞</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <div class="label">丸文字プリセット（タップで選択 → 日付タップで追加/解除）</div>
+        <div id="circlePresets" class="row"></div>
+      </div>
+      <div class="row">
+        <div class="label">上部・メモ用タグ</div>
+        <button type="button" class="tag-btn" data-tool="ke">ケ（上部）</button>
+        <button type="button" class="tag-btn" data-tool="10">10</button>
+        <button type="button" class="tag-btn" data-tool="休">休</button>
+        <button type="button" class="tag-btn" data-tool="昼のみ">昼のみ</button>
+      </div>
+      <div class="custom-add">
+        <input id="customText" type="text" maxlength="8" placeholder="好きな丸文字やメモ（例: な、夜のみ）" />
+        <button type="button" id="addCircleBtn">丸に追加</button>
+        <button type="button" id="addNoteBtn">メモに追加</button>
+      </div>
+    </div>
+
+    <div class="cal-head">
+      <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+    </div>
+    <div id="calGrid" class="cal-grid"></div>
+  </div>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="dock-head">
+        <span id="selectedLabel">選択中: 2027-01-01</span>
+        <span id="selectedSummary"></span>
+      </div>
+      <div class="dock-actions">
+        <button type="button" id="toggleKeBtn">ケ 切替</button>
+        <button type="button" id="add10Btn">+10</button>
+        <button type="button" id="addRestBtn">+休</button>
+        <button type="button" id="exportTextBtn">LINE用テキストコピー</button>
+        <button type="button" class="danger" id="clearDayBtn">この日をクリア</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "shift_note_hand_v1";
+    const DEFAULT_CIRCLES = ["あ", "ゆ", "き", "ま", "り", "大", "ち", "と"];
+
+    let state = loadState();
+    let year = 2027;
+    let month = 0; // 0 = 1月
+    let selectedKey = "2027-01-01";
+    let activeTool = { type: "circle", value: "あ" };
+
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          circles: Array.isArray(parsed.circles) && parsed.circles.length ? parsed.circles : [...DEFAULT_CIRCLES],
+          days: parsed.days || {}
+        };
+      } catch {
+        return { circles: [...DEFAULT_CIRCLES], days: {} };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getDayData(key) {
+      if (!state.days[key]) state.days[key] = { ke: false, circles: [], notes: [] };
+      return state.days[key];
+    }
+
+    function formatKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+
+    function applyToolToDay(key) {
+      const d = getDayData(key);
+      if (activeTool.type === "ke") {
+        d.ke = !d.ke;
+      } else if (activeTool.type === "circle") {
+        const idx = d.circles.indexOf(activeTool.value);
+        if (idx >= 0) d.circles.splice(idx, 1);
+        else d.circles.push(activeTool.value);
+      } else if (activeTool.type === "note") {
+        const idx = d.notes.indexOf(activeTool.value);
+        if (idx >= 0) d.notes.splice(idx, 1);
+        else d.notes.push(activeTool.value);
+      }
+      saveState();
+    }
+
+    function renderPresets() {
+      const wrap = document.getElementById("circlePresets");
+      wrap.innerHTML = "";
+      state.circles.forEach((ch) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "circle-btn" + (activeTool.type === "circle" && activeTool.value === ch ? " active" : "");
+        btn.textContent = ch;
+        btn.onclick = () => {
+          activeTool = { type: "circle", value: ch };
+          renderPresets();
+          renderTagButtons();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderTagButtons() {
+      document.querySelectorAll(".tag-btn").forEach((btn) => {
+        const tool = btn.dataset.tool;
+        const isActive =
+          (tool === "ke" && activeTool.type === "ke") ||
+          (tool !== "ke" && activeTool.type === "note" && activeTool.value === tool);
+        btn.classList.toggle("active", isActive);
+        btn.onclick = () => {
+          activeTool = tool === "ke" ? { type: "ke", value: "ケ" } : { type: "note", value: tool };
+          renderPresets();
+          renderTagButtons();
+        };
+      });
+    }
+
+    function renderCalendar() {
+      document.getElementById("monthLabel").textContent = `${year}年${month + 1}月`;
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
+
+      const firstDow = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDow; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cell empty";
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = formatKey(year, month, day);
+        const dow = new Date(year, month, day).getDay();
+        const data = state.days[key] || { ke: false, circles: [], notes: [] };
+
+        const cell = document.createElement("div");
+        cell.className = "cell" + (key === selectedKey ? " selected" : "");
+        cell.onclick = () => {
+          if (selectedKey === key) {
+            applyToolToDay(key);
+          } else {
+            selectedKey = key;
+            applyToolToDay(key);
+          }
+          render();
+        };
+
+        const top = document.createElement("div");
+        top.className = "cell-top";
+        const num = document.createElement("span");
+        num.className = "day-num" + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
+        num.textContent = day;
+        top.appendChild(num);
+
+        if (data.ke) {
+          const ke = document.createElement("span");
+          ke.className = "ke-badge";
+          ke.textContent = "ケ";
+          top.appendChild(ke);
+        }
+        cell.appendChild(top);
+
+        const circles = document.createElement("div");
+        circles.className = "circles";
+        data.circles.forEach((ch) => {
+          const el = document.createElement("span");
+          el.className = "mini-circle" + (ch === "休" ? " red" : "");
+          el.textContent = ch;
+          circles.appendChild(el);
+        });
+        cell.appendChild(circles);
+
+        if (data.notes.length) {
+          const note = document.createElement("div");
+          note.className = "cell-note";
+          note.textContent = data.notes.join(" ");
+          cell.appendChild(note);
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderDock() {
+      const data = getDayData(selectedKey);
+      document.getElementById("selectedLabel").textContent = `選択中: ${selectedKey}`;
+      document.getElementById("selectedSummary").textContent =
+        `${data.ke ? "[ケ] " : ""}${data.circles.join("・")} ${data.notes.join(" ")}`.trim() || "未入力";
+    }
+
+    function render() {
+      renderPresets();
+      renderTagButtons();
+      renderCalendar();
+      renderDock();
+    }
+
+    document.getElementById("prevMonth").onclick = () => {
+      month -= 1;
+      if (month < 0) { month = 11; year -= 1; }
+      render();
+    };
+    document.getElementById("nextMonth").onclick = () => {
+      month += 1;
+      if (month > 11) { month = 0; year += 1; }
+      render();
+    };
+
+    document.getElementById("addCircleBtn").onclick = () => {
+      const val = document.getElementById("customText").value.trim();
+      if (!val) return;
+      if (!state.circles.includes(val)) state.circles.push(val);
+      activeTool = { type: "circle", value: val };
+      document.getElementById("customText").value = "";
+      saveState();
+      render();
+    };
+
+    document.getElementById("addNoteBtn").onclick = () => {
+      const val = document.getElementById("customText").value.trim();
+      if (!val) return;
+      const d = getDayData(selectedKey);
+      if (!d.notes.includes(val)) d.notes.push(val);
+      document.getElementById("customText").value = "";
+      saveState();
+      render();
+    };
+
+    document.getElementById("toggleKeBtn").onclick = () => {
+      const d = getDayData(selectedKey);
+      d.ke = !d.ke;
+      saveState();
+      render();
+    };
+    document.getElementById("add10Btn").onclick = () => {
+      const d = getDayData(selectedKey);
+      if (!d.notes.includes("10")) d.notes.push("10");
+      saveState();
+      render();
+    };
+    document.getElementById("addRestBtn").onclick = () => {
+      const d = getDayData(selectedKey);
+      if (!d.notes.includes("休")) d.notes.push("休");
+      saveState();
+      render();
+    };
+    document.getElementById("clearDayBtn").onclick = () => {
+      delete state.days[selectedKey];
+      saveState();
+      render();
+    };
+    document.getElementById("exportTextBtn").onclick = async () => {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const lines = [`【${year}年${month + 1}月 シフト】`];
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = formatKey(year, month, day);
+        const d = state.days[key];
+        if (!d || (!d.ke && !d.circles.length && !d.notes.length)) continue;
+        lines.push(`${month + 1}/${day}${d.ke ? "(ケ)" : ""}: ${d.circles.join(" ")} ${d.notes.join("/")}`.trim());
+      }
+      const text = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("LINEに貼れるテキストをコピーしました！");
+      } catch {
+        alert(text);
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>

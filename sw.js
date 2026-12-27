@@ -1,5 +1,5 @@
 
-const CACHE = "shift-table-v1";
+const CACHE = "shift-table-v2 ";
 
 self.addEventListener("install", e => {
   e.waitUntil(

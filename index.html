@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f1e9">
-<link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>シフト表</title>
 <style>
 :root{
@@ -65,7 +63,9 @@ h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(32px,7vw
 .shift-heading{font-size:10px;font-weight:750;text-align:center;color:#72574f;margin-bottom:3px}
 .shift-heading.night{color:#65715c}
 .badges{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.person-wrap{position:relative;display:inline-flex;width:23px;height:23px;min-width:23px;align-items:center;justify-content:center;margin:1px 2px 3px 0}
 .person{width:23px;height:23px;min-width:23px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(115,86,69,.35);background:#fffaf4;color:#654b42;font-size:11px;font-weight:750}
+.ten-badge{position:absolute;top:-5px;right:-7px;z-index:1;min-width:17px;height:13px;padding:0 3px;border:1.5px solid #fffdf8;border-radius:999px;background:#a86d68;color:#fff;font-size:8px;line-height:10px;font-weight:800;text-align:center;white-space:nowrap;box-shadow:0 1px 2px rgba(60,40,30,.12)}
 .empty-x{font-size:14px;font-weight:800;color:#8b8170;text-align:center}
 .legend-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
 .legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fffaf3;border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:13px;font-weight:650}
@@ -96,7 +96,7 @@ dialog::backdrop{background:#30241f77}
 @media(max-width:600px){
  .app{padding:8px 9px 24px}.panel{padding:11px;border-radius:17px}
  .actions{gap:6px}.action{min-height:68px;border-radius:14px}.action strong{font-size:24px}
- .calendar td{height:116px;padding:4px 3px}.person{width:21px;height:21px;min-width:21px;font-size:10px}
+ .calendar td{height:116px;padding:4px 3px}.person,.person-wrap{width:21px;height:21px;min-width:21px;font-size:10px}.ten-badge{top:-5px;right:-7px}
  .monthbar{gap:10px}.month-label{min-width:160px}
 }
 </style>
@@ -155,6 +155,7 @@ dialog::backdrop{background:#30241f77}
     <div class="field"><label>日付の上部に表示するタグ（ケ・10など）</label><div class="choice-row" id="tagChoices"></div></div>
     <div class="field"><label for="customTagsInput">自由入力（複数ある場合は「、」で区切る）</label><input id="customTagsInput" placeholder="例：早番、会議"></div>
     <div class="field"><label>休日</label><div class="choice-row"><button class="choice" id="holidayToggle">休日にする／解除</button></div></div>
+    <div class="field"><label>10時出勤のスタッフ（個人別）</label><div class="staff-checks" id="tenStaffChecks"></div></div>
     <div class="field"><label>昼のスタッフ</label><div class="staff-checks" id="dayStaffChecks"></div></div>
     <div class="field"><label>夜のスタッフ</label><div class="staff-checks" id="nightStaffChecks"></div></div>
     <div class="field"><label>昼のみ（夜の欄に × を表示）</label><div class="choice-row"><button class="choice" id="dayOnlyToggle">昼のみを切り替え</button></div></div>
@@ -197,7 +198,7 @@ dialog::backdrop{background:#30241f77}
 
   function dateKey(date){ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`; }
   function emptyDay(){ return {tags:[],customTags:[],holiday:false,day:[],night:[],dayOnly:false}; }
-  function getDay(key){ return data.days[key] || emptyDay(); }
+  function getDay(key){ const d = data.days[key] || emptyDay(); if(!Array.isArray(d.tenStaff)) d.tenStaff=[]; return d; }
   function save(){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     $("saveStatus").textContent = "✓ 自動保存済み（この端末のブラウザ内）";
@@ -229,9 +230,9 @@ dialog::backdrop{background:#30241f77}
         const key = `${viewYear}-${String(viewMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
         const d = getDay(key), isSelected = key===selectedDate;
         const dateClass = col===0?"sun":col===6?"sat":"";
-        const tags = [...(d.tags||[]).map(t=>({t,cls:t==="10"?"ten-tag":""})),...(d.customTags||[]).map(t=>({t,cls:"custom"}))];
+        const tags = [...(d.tags||[]).filter(t=>t!=="10").map(t=>({t,cls:""})),...(d.customTags||[]).map(t=>({t,cls:"custom"}))];
         let tagHtml = tags.length ? `<div class="day-tags">${tags.map(x=>`<span class="day-tag ${x.cls}">${esc(x.t)}</span>`).join("")}</div>` : "";
-        const people = (list) => `<div class="badges">${(list||[]).map(n=>`<span class="person" title="${esc(n)}">${esc(n)}</span>`).join("")}</div>`;
+        const people = (list) => `<div class="badges">${(list||[]).map(n=>`<span class="person-wrap" title="${esc(n)}"><span class="person">${esc(n)}</span>${(d.tenStaff||[]).includes(n)?'<span class="ten-badge">10</span>':""}</span>`).join("")}</div>`;
         let shifts = "";
         if(d.dayOnly && (!d.day || !d.day.length)){
           shifts += `<div class="shift-block day"><div class="shift-heading">昼</div><div class="empty-x">×</div></div>`;
@@ -277,7 +278,7 @@ dialog::backdrop{background:#30241f77}
     const d = JSON.parse(JSON.stringify(getDay(selectedDate)));
     $("dayDialogTitle").textContent = `${selectedDate.replaceAll("-","/")} の編集`;
     $("tagChoices").innerHTML = "";
-    ["ケ","10"].forEach(tag => {
+    ["ケ"].forEach(tag => {
       const b = document.createElement("button");
       b.className = "choice" + (d.tags.includes(tag)?" selected":"");
       b.textContent = tag;
@@ -289,10 +290,12 @@ dialog::backdrop{background:#30241f77}
     $("holidayToggle").onclick = () => { d.holiday=!d.holiday; $("holidayToggle").classList.toggle("selected",d.holiday); };
     $("dayOnlyToggle").classList.toggle("selected",!!d.dayOnly);
     $("dayOnlyToggle").onclick = () => { d.dayOnly=!d.dayOnly; $("dayOnlyToggle").classList.toggle("selected",d.dayOnly); };
+    buildChecks("tenStaffChecks",d.tenStaff||[]);
     buildChecks("dayStaffChecks",d.day||[]);
     buildChecks("nightStaffChecks",d.night||[]);
     $("saveDayBtn").onclick = () => {
       d.customTags = $("customTagsInput").value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
+      d.tenStaff = [...$("tenStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
       d.day = [...$("dayStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
       d.night = [...$("nightStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
       data.days[selectedDate] = d; save(); dayDialog.close(); renderCalendar();
@@ -310,7 +313,7 @@ dialog::backdrop{background:#30241f77}
     else d.tags = d.tags.includes(tag) ? d.tags.filter(x=>x!==tag) : [...d.tags,tag];
     data.days[selectedDate]=d; save(); renderCalendar();
   }
-  document.querySelectorAll("[data-action]").forEach(b => b.onclick=()=>addTag(({ke:"ケ",ten:"10",holiday:"holiday",dayonly:"dayonly"})[b.dataset.action]));
+  document.querySelectorAll("[data-action]").forEach(b => b.onclick=()=>{ const action=b.dataset.action; if(action==="ten"){ openDayEditor(); } else { addTag(({ke:"ケ",holiday:"holiday",dayonly:"dayonly"})[action]); } });
   $("customTagBtn").onclick = () => {
     const value = prompt("日付の上部に表示する文字・数字を入力してね（例：早番、会議）");
     if(value && value.trim()){
@@ -327,7 +330,7 @@ dialog::backdrop{background:#30241f77}
       const name=b.dataset.remove;
       if(confirm(`「${name}」をスタッフ一覧から削除しますか？`)){
         data.staff=data.staff.filter(x=>x!==name);
-        Object.values(data.days).forEach(d=>{d.day=(d.day||[]).filter(x=>x!==name);d.night=(d.night||[]).filter(x=>x!==name);});
+        Object.values(data.days).forEach(d=>{d.day=(d.day||[]).filter(x=>x!==name);d.night=(d.night||[]).filter(x=>x!==name);d.tenStaff=(d.tenStaff||[]).filter(x=>x!==name);});
         save();renderStaff();renderStaffManager();renderCalendar();
       }
     });
@@ -342,14 +345,6 @@ dialog::backdrop{background:#30241f77}
   $("newStaffInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addStaffBtn").click();});
   renderStaff();renderCalendar();
 })();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error(error));
-  });
-}
 </script>
 </body>
 </html>

@@ -98,6 +98,7 @@
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 10px;
+      align-items: center;
     }
 
     .custom-row {
@@ -106,7 +107,7 @@
       gap: 6px;
     }
 
-    input[type="text"], input[type="password"] {
+    input[type="text"] {
       width: 100%;
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -228,6 +229,7 @@
       align-items: center;
       justify-content: center;
       line-height: 1;
+      cursor: pointer;
     }
 
     .mini-circle.red {
@@ -289,8 +291,13 @@
         <button type="button" id="slotNightBtn">夜に入れる</button>
       </div>
 
-      <div class="section-title">丸文字プリセット（タップで選択 → 日付/昼夜タップで追加・解除）</div>
+      <div class="section-title">丸文字プリセット（タップで選択 → 日付/昼夜タップで追加・解除 / 丸タップで個別削除）</div>
       <div class="row" id="presetRow"></div>
+      <div class="row" style="margin-top:-4px;">
+        <input type="text" id="presetInput" placeholder="プリセット追加（例: な）" maxlength="2" style="max-width:170px;" />
+        <button type="button" id="addPresetBtn" class="primary">プリセット追加</button>
+        <button type="button" id="togglePresetDelBtn">削除モード: OFF</button>
+      </div>
 
       <div class="section-title">上部・メモ用タグ</div>
       <div class="row" id="tagRow"></div>
@@ -339,7 +346,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
-    // ★ あなたのFirebase Realtime Database設定に書き換えてください
+    // ★ あなたのFirebase Realtime Database設定に書き換えてください（未設定でもローカル動作します）
     const FIREBASE_CONFIG = {
       apiKey: "",
       authDomain: "",
@@ -350,24 +357,38 @@
       appId: ""
     };
 
-    const PRESETS = ["あ", "ゆ", "き", "ま", "り", "大", "ち", "と"];
+    const DEFAULT_PRESETS = ["あ", "ゆ", "き", "ま", "り", "大", "ち", "と"];
     const TAGS = ["ケ（上部）", "10", "休", "昼のみ"];
     const STORAGE_KEY = "shift_note_state_v1";
+    const PRESETS_KEY = "shift_note_presets_v1";
 
-    const now = new Date();
     let year = 2027;
     let month = 0; // 0 = 1月
     let selectedKey = formatKey(year, month, 1);
     let selectedSlot = "day"; // "day" | "night"
     let activeTool = { type: "circle", value: "き" };
+    let presetDeleteMode = false;
     let roomName = localStorage.getItem("shift_note_room") || "default-room";
 
+    let presets = loadPresets();
     let state = { days: {} };
     let dbRef = null;
     let isRemoteApplying = false;
 
     function formatKey(y, m, d) {
       return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+
+    function loadPresets() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PRESETS_KEY) || "null");
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+      } catch {}
+      return [...DEFAULT_PRESETS];
+    }
+
+    function savePresets() {
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
     }
 
     function normalizeDay(raw) {
@@ -472,209 +493,6 @@
     function renderPresets() {
       const row = document.getElementById("presetRow");
       row.innerHTML = "";
-      PRESETS.forEach((ch) => {
+      presets.forEach((ch, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = ch;
-        btn.classList.toggle("active", activeTool.type === "circle" && activeTool.value === ch);
-        btn.onclick = () => {
-          activeTool = { type: "circle", value: ch };
-          renderPresets();
-          renderTags();
-        };
-        row.appendChild(btn);
-      });
-    }
-
-    function renderTags() {
-      const row = document.getElementById("tagRow");
-      row.innerHTML = "";
-      TAGS.forEach((tag) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = tag;
-        const isKe = tag.startsWith("ケ");
-        const isActive = isKe
-          ? activeTool.type === "ke"
-          : (activeTool.type === "note" && activeTool.value === tag);
-        btn.classList.toggle("active", isActive);
-        btn.onclick = () => {
-          activeTool = isKe ? { type: "ke", value: "" } : { type: "note", value: tag };
-          renderPresets();
-          renderTags();
-        };
-        row.appendChild(btn);
-      });
-    }
-
-    function buildCirclesEl(list) {
-      const wrap = document.createElement("div");
-      wrap.className = "circles";
-      list.forEach((ch) => {
-        const el = document.createElement("span");
-        el.className = "mini-circle" + (ch === "休" ? " red" : "");
-        el.textContent = ch;
-        wrap.appendChild(el);
-      });
-      return wrap;
-    }
-
-    function renderCalendar() {
-      document.getElementById("monthLabel").textContent = `${year}年${month + 1}月`;
-      const grid = document.getElementById("calGrid");
-      grid.innerHTML = "";
-
-      const firstDow = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-      for (let i = 0; i < firstDow; i++) {
-        const empty = document.createElement("div");
-        empty.className = "cell empty";
-        grid.appendChild(empty);
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const key = formatKey(year, month, day);
-        const dow = new Date(year, month, day).getDay();
-        const data = normalizeDay(state.days[key]);
-
-        const cell = document.createElement("div");
-        cell.className = "cell" + (key === selectedKey ? " selected" : "");
-
-        const top = document.createElement("div");
-        top.className = "cell-top";
-        const num = document.createElement("span");
-        num.className = "day-num" + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
-        num.textContent = String(day);
-        top.appendChild(num);
-
-        if (data.ke) {
-          const ke = document.createElement("span");
-          ke.className = "ke-badge";
-          ke.textContent = "ケ";
-          top.appendChild(ke);
-        }
-        cell.appendChild(top);
-
-        const split = document.createElement("div");
-        split.className = "slots-split";
-
-        const daySlot = document.createElement("div");
-        daySlot.className = "shift-slot shift-day" + (key === selectedKey && selectedSlot === "day" ? " is-selected-slot" : "");
-        daySlot.dataset.label = "昼";
-        daySlot.appendChild(buildCirclesEl(data.dayCircles));
-        if (data.dayNotes.length) {
-          const n = document.createElement("div");
-          n.className = "cell-note";
-          n.textContent = data.dayNotes.join(" ");
-          daySlot.appendChild(n);
-        }
-        daySlot.onclick = (e) => {
-          e.stopPropagation();
-          const same = selectedKey === key && selectedSlot === "day";
-          selectedKey = key;
-          selectedSlot = "day";
-          if (same) applyToolToDay(key, "day");
-          setSelectedSlot("day");
-          renderDock();
-        };
-
-        const nightSlot = document.createElement("div");
-        nightSlot.className = "shift-slot shift-night" + (key === selectedKey && selectedSlot === "night" ? " is-selected-slot" : "");
-        nightSlot.dataset.label = "夜";
-        nightSlot.appendChild(buildCirclesEl(data.nightCircles));
-        if (data.notes.length) {
-          const n = document.createElement("div");
-          n.className = "cell-note";
-          n.textContent = data.notes.join(" ");
-          nightSlot.appendChild(n);
-        }
-        nightSlot.onclick = (e) => {
-          e.stopPropagation();
-          const same = selectedKey === key && selectedSlot === "night";
-          selectedKey = key;
-          selectedSlot = "night";
-          if (same) applyToolToDay(key, "night");
-          setSelectedSlot("night");
-          renderDock();
-        };
-
-        split.appendChild(daySlot);
-        split.appendChild(nightSlot);
-        cell.appendChild(split);
-        grid.appendChild(cell);
-      }
-    }
-
-    function renderDock() {
-      const data = normalizeDay(state.days[selectedKey]);
-      document.getElementById("selectedLabel").textContent =
-        `選択中: ${selectedKey}（${selectedSlot === "night" ? "夜" : "昼"}）`;
-
-      const dayText = `昼:${data.dayCircles.join("・") || "-"}${data.dayNotes.length ? ` [${data.dayNotes.join(" ")}]` : ""}`;
-      const nightText = `夜:${data.nightCircles.join("・") || "-"}${data.notes.length ? ` [${data.notes.join(" ")}]` : ""}`;
-      const keText = data.ke ? "[ケ] " : "";
-      document.getElementById("selectedSummary").textContent = `${keText}${dayText} / ${nightText}`;
-    }
-
-    function render() {
-      renderPresets();
-      renderTags();
-      renderCalendar();
-      renderDock();
-    }
-
-    // イベント登録
-    document.getElementById("slotDayBtn").onclick = () => setSelectedSlot("day");
-    document.getElementById("slotNightBtn").onclick = () => setSelectedSlot("night");
-
-    document.getElementById("prevMonth").onclick = () => {
-      month -= 1;
-      if (month < 0) { month = 11; year -= 1; }
-      render();
-    };
-    document.getElementById("nextMonth").onclick = () => {
-      month += 1;
-      if (month > 11) { month = 0; year += 1; }
-      render();
-    };
-
-    document.getElementById("addCircleBtn").onclick = () => {
-      const val = document.getElementById("customInput").value.trim();
-      if (!val) return;
-      applyToolToDay(selectedKey, selectedSlot, { type: "circle", value: val });
-      render();
-    };
-    document.getElementById("addNoteBtn").onclick = () => {
-      const val = document.getElementById("customInput").value.trim();
-      if (!val) return;
-      applyToolToDay(selectedKey, selectedSlot, { type: "note", value: val });
-      render();
-    };
-
-    document.getElementById("toggleKeBtn").onclick = () => {
-      applyToolToDay(selectedKey, selectedSlot, { type: "ke", value: "" });
-      render();
-    };
-    document.getElementById("add10Btn").onclick = () => {
-      applyToolToDay(selectedKey, selectedSlot, { type: "note", value: "10" });
-      render();
-    };
-    document.getElementById("addRestBtn").onclick = () => {
-      applyToolToDay(selectedKey, selectedSlot, { type: "circle", value: "休" });
-      render();
-    };
-
-    document.getElementById("clearDayBtn").onclick = () => {
-      state.days[selectedKey] = normalizeDay({});
-      saveState();
-      render();
-    };
-
-    document.getElementById("copyLineBtn").onclick = async () => {
-      const prefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
-      const lines = Object.keys(state.days)
-        .filter((k) => k.startsWith(prefix))
-        .sort()
-        .map((k) => {
-          const d = normal

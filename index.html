@@ -205,6 +205,48 @@
       cursor: pointer;
     }
     .dock-actions .danger { color: var(--sun); }
+    /* 日付セルを上下2段（昼／夜）に分ける */
+.day-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 84px;
+  padding: 4px;
+  gap: 3px;
+}
+
+.day-num {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.shift-slot {
+  flex: 1;
+  border-radius: 6px;
+  padding: 2px 4px;
+  font-size: 10px;
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+.shift-day {
+  background: rgba(200, 138, 75, 0.14); /* 昼：やわらかい琥珀色 */
+  border-top: 1px dashed rgba(43, 41, 38, 0.18);
+}
+
+.shift-night {
+  background: rgba(61, 90, 164, 0.14); /* 夜：落ち着いた藍色 */
+  border-top: 1px solid rgba(43, 41, 38, 0.18);
+}
+
+.shift-slot::before {
+  content: attr(data-label);
+  font-weight: 700;
+  margin-right: 3px;
+  opacity: 0.75;
+}
+
   </style>
 </head>
 <body>
@@ -396,15 +438,25 @@
           el.textContent = ch;
           circles.appendChild(el);
         });
-        cell.appendChild(circles);
+        const daySlot = document.createElement("div");
+daySlot.className = "shift-slot shift-day";
+daySlot.dataset.label = "昼";
+daySlot.appendChild(circles);
+cell.appendChild(daySlot);
 
-        if (data.notes.length) {
-          const note = document.createElement("div");
-          note.className = "cell-note";
-          note.textContent = data.notes.join(" ");
-          cell.appendChild(note);
-        }
-        grid.appendChild(cell);
+const nightSlot = document.createElement("div");
+nightSlot.className = "shift-slot shift-night";
+nightSlot.dataset.label = "夜";
+if (data.notes.length) {
+  const note = document.createElement("div");
+  note.className = "cell-note";
+  note.textContent = data.notes.join(" ");
+  nightSlot.appendChild(note);
+}
+cell.appendChild(nightSlot);
+
+grid.appendChild(cell);
+
       }
     }
 

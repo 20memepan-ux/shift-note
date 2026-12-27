@@ -5,692 +5,135 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>やまぶきシフト</title>
   <style>
-    :root {
-      --washi: #f3ede0;
-      --card: #fcfaf4;
-      --ink: #222722;
-      --mute: #646d62;
-      --green: #355f45;
-      --green-deep: #244430;
-      --green-soft: #e3ece5;
-      --gold: #d89b2b;
-      --gold-soft: #f9eed2;
-      --vermilion: #bf432b;
-      --vermilion-soft: #fae6e1;
-      --indigo: #39526a;
-      --indigo-soft: #e4ebf2;
-      --line: #cfc5b0;
-      --line-strong: #9c8f74;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-      background-color: var(--washi);
-      background-image:
-        radial-gradient(rgba(53, 95, 69, 0.045) 1px, transparent 0),
-        radial-gradient(rgba(191, 67, 43, 0.035) 1px, transparent 0),
-        linear-gradient(180deg, rgba(255, 252, 245, 0.65), rgba(232, 224, 207, 0.45));
-      background-size: 24px 24px, 37px 37px, 100% 100%;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: linear-gradient(180deg, #fcfaf4 0%, #f5efe2 100%);
-      border-bottom: 3px solid var(--green);
-      box-shadow: 0 2px 0 rgba(216, 155, 43, 0.45);
-      padding: 10px 14px;
-    }
-    .header-inner {
-      max-width: 920px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .hanko {
-      width: 42px; height: 42px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #487759, var(--green-deep));
-      color: #f9eed2;
-      border: 2px solid var(--gold);
-      outline: 2px solid var(--vermilion);
-      outline-offset: -4px;
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 12px; line-height: 1.05; text-align: center;
-    }
-    .brand-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.08em; }
-    .brand-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
-    .pill {
-      font-size: 11px; padding: 1px 8px; border-radius: 999px; font-weight: 700;
-      border: 1px solid var(--line-strong); background: var(--card); color: var(--green);
-    }
-    .pill.gold { background: var(--gold-soft); color: #7a5209; border-color: var(--gold); }
-    .pill.red { background: var(--vermilion-soft); color: var(--vermilion); border-color: var(--vermilion); }
-
-    .month-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .month-label { min-width: 96px; text-align: center; font-weight: 800; font-size: 15px; }
-
-    button, input { font-family: inherit; color: var(--ink); }
-    .btn {
-      background: var(--card); border: 1px solid var(--line-strong);
-      border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; font-weight: 700;
-    }
-    .btn:hover { background: var(--gold-soft); }
-    .btn-green {
-      background: linear-gradient(180deg, #437054, var(--green));
-      color: #fcfaf4; border-color: var(--green-deep);
-    }
-    .btn-red {
-      background: var(--vermilion-soft); color: var(--vermilion); border-color: var(--vermilion);
-    }
-
-    main { max-width: 920px; margin: 12px auto; padding: 0 10px 72px; }
-
-    .panel {
-      background: var(--card); border: 1.5px solid var(--line-strong);
-      border-radius: 14px; padding: 12px;
-      box-shadow: inset 0 0 0 2px rgba(216, 155, 43, 0.22);
-      margin-bottom: 12px;
-    }
-    .panel-label {
-      font-size: 12px; color: var(--mute); margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-    }
-
-    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
-    .preset-btn {
-      width: 38px; height: 38px; border-radius: 50%;
-      border: 1.5px solid var(--line-strong); background: #fffdf8;
-      font-weight: 800; font-size: 14px; cursor: pointer;
-    }
-    .preset-btn.active {
-      background: var(--green); color: #fcfaf4; border-color: var(--green-deep);
-      box-shadow: 0 0 0 2px var(--gold-soft);
-    }
-
-    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .tag-btn {
-      border: 1px solid var(--line-strong); background: var(--washi);
-      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .tag-btn.active { background: var(--gold-soft); border-color: var(--gold); color: #704905; }
-
-    .input-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
-    .text-input {
-      width: 100%; border: 1.5px solid var(--line-strong);
-      border-radius: 10px; padding: 9px 12px; background: #fff; font-size: 14px;
-    }
-    .action-btn {
-      min-width: 96px; border-radius: 10px; border: 1px solid var(--green-deep);
-      background: linear-gradient(180deg, #437054, var(--green));
-      color: #fcfaf4; font-weight: 800; font-size: 13px; padding: 6px 12px; cursor: pointer;
-    }
-
-    .sub-controls {
-      margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line);
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 12px;
-    }
-    .room-inline { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-    .room-inline input {
-      width: 122px; padding: 4px 8px; border-radius: 7px;
-      border: 1px solid var(--line-strong); background: #fff; font-size: 12px;
-    }
-
-    .dow-grid, .cal-grid {
-      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px;
-    }
-    .dow {
-      text-align: center; font-weight: 800; font-size: 13px; padding: 6px 0; border-radius: 6px;
-      background: var(--green-soft); color: var(--green); border: 1px solid rgba(53, 95, 69, 0.25);
-    }
-    .dow.sun { color: var(--vermilion); background: var(--vermilion-soft); border-color: rgba(191, 67, 43, 0.25); }
-    .dow.sat { color: var(--indigo); background: var(--indigo-soft); border-color: rgba(57, 82, 106, 0.25); }
-
-    .day-cell {
-      background: var(--card); border: 1px solid var(--line); border-radius: 9px;
-      padding: 4px; display: flex; flex-direction: column; gap: 3px; min-height: 124px;
-    }
-    .day-cell.empty { background: transparent; border-style: dashed; min-height: 124px; }
-    .day-cell.selected { border: 2px solid var(--green); box-shadow: 0 0 0 2px rgba(216, 155, 43, 0.45); }
-
-    .day-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 2px;
-      font-size: 12px; font-weight: 800; padding: 1px 2px 2px;
-      border-bottom: 1px dashed rgba(156, 143, 116, 0.4);
-    }
-    .day-num.sun { color: var(--vermilion); }
-    .day-num.sat { color: var(--indigo); }
-    .ke-hanko {
-      font-size: 10px; line-height: 1; padding: 1px 4px; border-radius: 4px;
-      background: var(--vermilion); color: #fffdf8; font-weight: 900; border: 1px solid #8f2d1b;
-    }
-
-    .slot {
-      flex: 1; border-radius: 6px; padding: 3px; cursor: pointer;
-      display: flex; flex-direction: column; gap: 3px; border: 1px solid transparent; min-height: 46px;
-    }
-    .slot.day { background: #f8efe0; border-color: #ead9bc; }
-    .slot.night { background: #e8edf2; border-color: #cfd9e4; }
-    .slot.active-slot { outline: 2px solid var(--gold); border-color: var(--green); }
-
-    .slot-label {
-      font-size: 9px; font-weight: 800; line-height: 1;
-      display: flex; justify-content: space-between; align-items: center; gap: 2px;
-    }
-    .slot.day .slot-label { color: #875b10; }
-    .slot.night .slot-label { color: var(--indigo); }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 4px 3px; align-items: center; }
-    .chip-group {
-      display: inline-flex; align-items: center; gap: 2px;
-      background: rgba(255, 253, 248, 0.85); border: 1px solid rgba(156, 143, 116, 0.55);
-      border-radius: 999px; padding: 1px 4px 1px 1px;
-    }
-    .chip {
-      width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center;
-      font-size: 10px; font-weight: 900; border: 1.5px solid var(--ink);
-      background: #fffdf8; color: var(--ink); flex-shrink: 0;
-    }
-    .ten-badge {
-      font-size: 10px; font-weight: 900; line-height: 1.1; padding: 1px 5px; border-radius: 5px;
-      background: var(--gold); color: #1f241f; border: 1px solid #9d6d14;
-    }
-    .slot-pill {
-      font-size: 9px; font-weight: 900; line-height: 1; padding: 2px 4px; border-radius: 5px;
-      background: var(--gold); color: #1f241f; border: 1px solid #9d6d14;
-    }
-    .slot-pill.hiru {
-      background: var(--gold-soft); color: #704905; border-color: var(--gold);
-    }
-
-    .dock {
-      position: sticky; bottom: 8px; z-index: 15; margin-top: 12px;
-      background: var(--card); border: 1.5px solid var(--line-strong); border-radius: 14px;
-      padding: 10px 12px; box-shadow: 0 6px 20px rgba(34, 39, 34, 0.14);
-    }
-    .dock-top {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 6px; font-size: 12px; margin-bottom: 8px;
-    }
-    .dock-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    @media (max-width: 600px) {
-      .day-cell, .day-cell.empty { min-height: 112px; padding: 3px; }
-      .chip { width: 18px; height: 18px; font-size: 9px; }
-      .ten-badge, .slot-pill { font-size: 9px; padding: 1px 4px; }
-      .preset-btn { width: 34px; height: 34px; font-size: 13px; }
-    }
+    :root{--bg:#f3ede0;--card:#fcfaf4;--ink:#222722;--g:#355f45;--gs:#e3ece5;--gold:#d89b2b;--red:#bf432b;--line:#cfc5b0}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+    header,main{max-width:920px;margin:0 auto}header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:2px solid var(--g);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+    main{padding:10px 8px 60px}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+    .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+    button,input{font:inherit;color:var(--ink)}.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px;font-weight:700}
+    .btn.on,.btn-g{background:var(--g);color:#fff;border-color:var(--g)}.pre{width:34px;height:34px;border-radius:50%}
+    .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.dow{text-align:center;font-size:12px;font-weight:800;padding:4px;background:var(--gs);border-radius:6px}
+    .cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;min-height:112px;display:flex;flex-direction:column;gap:2px}
+    .cell.sel{border:2px solid var(--g)}.head{display:flex;justify-content:space-between;font-size:11px;font-weight:800}
+    .ke{background:var(--red);color:#fff;padding:0 3px;border-radius:3px;font-size:9px}
+    .slot{flex:1;border-radius:5px;padding:2px;cursor:pointer;min-height:42px}.day{background:#f8efe0}.night{background:#e8edf2}.slot.act{outline:2px solid var(--gold)}
+    .slabel{display:flex;justify-content:space-between;font-size:9px;font-weight:800}.pill{background:var(--gold);color:#1f241f;padding:0 3px;border-radius:4px}
+    .chips{display:flex;flex-wrap:wrap;gap:2px;align-items:center}.chip{width:19px;height:19px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:9px;font-weight:800}
+    .dock{position:sticky;bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:10px}
   </style>
 </head>
 <body>
   <header>
-    <div class="header-inner">
-      <div class="brand">
-        <div class="hanko">やま<br>ぶき</div>
-        <div>
-          <h1 class="brand-title">やまぶきシフト</h1>
-          <div class="brand-sub">
-            <span id="syncPill" class="pill gold">ローカル保存中</span>
-            <span id="modePill" class="pill">編集可</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="month-nav">
-        <button class="btn" id="prevMonth">&lt;</button>
-        <div class="month-label" id="monthLabel">2027年1月</div>
-        <button class="btn" id="nextMonth">&gt;</button>
-        <button class="btn" id="copyEdit">編集リンク</button>
-        <button class="btn" id="copyView">閲覧リンク</button>
-        <button class="btn" id="exportJson">書出</button>
-        <label class="btn" style="cursor:pointer;">
-          読込<input type="file" id="importJson" accept="application/json" hidden />
-        </label>
-      </div>
+    <div><strong>やまぶきシフト</strong> <span id="sync" style="font-size:11px;color:var(--g)">ローカル</span></div>
+    <div class="row" style="margin:0">
+      <button class="btn" id="prev">&lt;</button><strong id="mlabel"></strong><button class="btn" id="next">&gt;</button>
+      <button class="btn" id="share">リンク</button><button class="btn" id="exp">書出</button>
+      <label class="btn">読込<input type="file" id="imp" accept="application/json" hidden /></label>
     </div>
   </header>
-
   <main>
     <section class="panel">
-      <div class="panel-label">
-        <span>丸文字プリセット（タップで選択 → 昼/夜タップで追加・解除）</span>
-        <span id="targetInfo" style="font-weight:800;color:var(--green);">入力先: 2027-01-01（昼）</span>
-      </div>
-
-      <div class="preset-row" id="presetRow"></div>
-
-      <div class="tag-row" id="tagRow">
-        <button type="button" class="tag-btn" data-tag="ケ">ケ（日の上）</button>
-        <button type="button" class="tag-btn" data-tag="10">10</button>
-        <button type="button" class="tag-btn" data-tag="昼のみ">昼のみ</button>
-      </div>
-
-      <div class="input-grid">
-        <input type="text" id="customInput" class="text-input" placeholder="好きな丸文字（例：な、△）" maxlength="4" />
-        <button type="button" class="action-btn" id="addCircleBtn">丸に追加</button>
-      </div>
-
-      <div class="sub-controls">
-        <div class="room-inline">
-          <span>合言葉:</span>
-          <input type="text" id="roomInput" />
-          <button type="button" class="btn" id="switchRoomBtn">切替</button>
-        </div>
-        <div style="color:var(--mute);">昼＝山吹和紙 ／ 夜＝藍鼠和紙</div>
+      <div class="row" id="presets"></div>
+      <div class="row">
+        <button class="btn tag" data-t="ケ">ケ</button><button class="btn tag" data-t="10">10</button><button class="btn tag" data-t="昼のみ">昼のみ(夜)</button>
+        <input id="custom" placeholder="丸文字" maxlength="4" style="width:86px;padding:5px;border:1px solid var(--line);border-radius:8px" />
+        <button class="btn btn-g" id="add">追加</button>
+        <input id="room" style="width:105px;padding:5px;border:1px solid var(--line);border-radius:8px" /><button class="btn" id="sw">切替</button>
       </div>
     </section>
-
-    <div class="dow-grid">
-      <div class="dow sun">日</div>
-      <div class="dow">月</div>
-      <div class="dow">火</div>
-      <div class="dow">水</div>
-      <div class="dow">木</div>
-      <div class="dow">金</div>
-      <div class="dow sat">土</div>
-    </div>
-    <div class="cal-grid" id="calGrid" style="margin-top:5px;"></div>
-
+    <div class="grid" id="dows"></div><div class="grid" id="cal" style="margin-top:4px"></div>
     <section class="dock">
-      <div class="dock-top">
-        <strong id="selectedText">選択中: 2027-01-01（昼）</strong>
-        <span id="summaryText" style="color:var(--mute);"></span>
-      </div>
-      <div class="dock-btns">
-        <button type="button" class="btn" id="toggleKeBtn">ケ 切替</button>
-        <button type="button" class="btn" id="add10Btn">10 切替</button>
-        <button type="button" class="btn btn-green" id="copyLineBtn">LINE用コピー</button>
-        <button type="button" class="btn btn-red" id="clearDayBtn">この日をクリア</button>
+      <div id="selInfo" style="font-size:12px;font-weight:800;margin-bottom:6px"></div>
+      <div class="row" style="margin:0">
+        <button class="btn" id="tKe">ケ切替</button><button class="btn" id="t10">10切替</button>
+        <button class="btn btn-g" id="line">LINEコピー</button><button class="btn" id="clr" style="color:var(--red)">クリア</button>
       </div>
     </section>
   </main>
-
-  <script type="module">
+    <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    const URL_SB = "", KEY_SB = ""; // Supabase設定時に記入
+    const PRE = ["あ","ゆ","き","ま","り","大","ち","と"], p = new URLSearchParams(location.search);
+    const room = p.get("room") || "yamabuki-main", ro = p.get("mode") === "view";
+    const sb = URL_SB && KEY_SB ? createClient(URL_SB, KEY_SB) : null;
+    let y = 2027, m = 0, sDate = "2027-01-01", sSlot = "day", pre = "き", tag = "", state = {};
+    const pad = n => String(n).padStart(2, "0"), keyOf = d => `${y}-${pad(m+1)}-${pad(d)}`, lKey = () => `yb_${room}`;
+    const dayObj = k => (state[k] ??= { ke:false, day:{c:[]}, night:{c:[],h:false} });
 
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
-
-    const PRESETS = ["あ", "ゆ", "き", "ま", "り", "大", "ち", "と"];
-    const params = new URLSearchParams(location.search);
-    const roomId = (params.get("room") || "yamabuki-main").trim() || "yamabuki-main";
-    const isReadOnly = params.get("mode") === "view";
-
-    const supabase = (SUPABASE_URL && SUPABASE_ANON_KEY)
-      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
-    let year = 2027;
-    let month = 0;
-    let selectedDate = "2027-01-01";
-    let selectedSlot = "day";
-    let selectedPreset = "き";
-    let activeTag = "";
-    let state = {};
-    let channel = null;
-
-    const storageKey = () => `yamabuki_simple_${roomId}`;
-
-    function pad(n) { return String(n).padStart(2, "0"); }
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function ensureDay(key) {
-      if (!state[key]) {
-        state[key] = {
-          ke: false,
-          day: { circles: [], hirunomi: false },
-          night: { circles: [] }
-        };
+    async function load() {
+      state = JSON.parse(localStorage.getItem(lKey()) || "{}");
+      if (sb) {
+        const { data } = await sb.from("shifts").select("date_key,entries").eq("room_id", room);
+        if (data) { state = {}; data.forEach(r => state[r.date_key] = r.entries); localStorage.setItem(lKey(), JSON.stringify(state)); document.getElementById("sync").textContent = `同期:${room}`; }
       }
-      state[key].ke = Boolean(state[key].ke);
-      state[key].day = {
-        circles: state[key].day?.circles || [],
-        hirunomi: Boolean(state[key].day?.hirunomi)
-      };
-      state[key].night = { circles: state[key].night?.circles || [] };
-      return state[key];
-    }
-
-    function setSyncPill(text, cls = "gold") {
-      const el = document.getElementById("syncPill");
-      el.textContent = text;
-      el.className = `pill ${cls}`;
-    }
-
-    function saveLocal() {
-      localStorage.setItem(storageKey(), JSON.stringify(state));
-    }
-
-    async function loadData() {
-      state = JSON.parse(localStorage.getItem(storageKey()) || "{}");
-      if (!supabase) {
-        setSyncPill("ローカル保存中", "gold");
-        render();
-        return;
-      }
-      setSyncPill("同期中...", "gold");
-      const { data, error } = await supabase
-        .from("shifts")
-        .select("date_key, entries")
-        .eq("room_id", roomId);
-
-      if (error) {
-        console.error(error);
-        setSyncPill("同期エラー", "red");
-        render();
-        return;
-      }
-      const next = {};
-      for (const row of data || []) {
-        const e = row.entries || {};
-        next[row.date_key] = {
-          ke: Boolean(e.ke),
-          day: { circles: e.day?.circles || [], hirunomi: Boolean(e.day?.hirunomi) },
-          night: { circles: e.night?.circles || [] }
-        };
-      }
-      state = next;
-      saveLocal();
-      setSyncPill(`共有同期中: ${roomId}`, "");
       render();
     }
-
-    async function syncDay(dateKey) {
-      if (isReadOnly) return;
-      saveLocal();
-      if (!supabase) return;
-      const d = ensureDay(dateKey);
-      const hasAny = d.ke || d.day.hirunomi || d.day.circles.length || d.night.circles.length;
-      setSyncPill("保存中...", "gold");
-      const res = hasAny
-        ? await supabase.from("shifts").upsert({
-            room_id: roomId,
-            date_key: dateKey,
-            note: d.ke ? "ケ" : "",
-            entries: d,
-            updated_at: new Date().toISOString()
-          })
-        : await supabase.from("shifts").delete().eq("room_id", roomId).eq("date_key", dateKey);
-      setSyncPill(res.error ? "保存失敗" : `共有同期中: ${roomId}`, res.error ? "red" : "");
+    async function save(k) {
+      if (ro) return; localStorage.setItem(lKey(), JSON.stringify(state));
+      if (!sb) return;
+      const d = dayObj(k);
+      (d.ke || d.night.h || d.day.c.length || d.night.c.length)
+        ? await sb.from("shifts").upsert({ room_id:room, date_key:k, note:d.ke?"ケ":"", entries:d, updated_at:new Date().toISOString() })
+        : await sb.from("shifts").delete().eq("room_id", room).eq("date_key", k);
     }
-
-    function subscribeRealtime() {
-      if (!supabase) return;
-      if (channel) supabase.removeChannel(channel);
-      channel = supabase
-        .channel(`yamabuki:${roomId}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "shifts", filter: `room_id=eq.${roomId}` }, () => loadData())
-        .subscribe();
-    }
-
-    function buildPresets() {
-      const row = document.getElementById("presetRow");
-      row.innerHTML = "";
-      PRESETS.forEach(ch => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `preset-btn ${selectedPreset === ch ? "active" : ""}`;
-        b.textContent = ch;
-        b.addEventListener("click", () => {
-          selectedPreset = ch;
-          buildPresets();
-        });
-        row.appendChild(b);
-      });
-    }
-
-    function renderSlotHtml(dateKey, slotName) {
-      const d = ensureDay(dateKey)[slotName];
-      const isActive = selectedDate === dateKey && selectedSlot === slotName;
-      const label = slotName === "day" ? "昼" : "夜";
-      const hasTenInSlot = d.circles.some(c => c.sub === "10");
-      const hasHirunomi = slotName === "day" && d.hirunomi;
-
-      return `
-        <div class="slot ${slotName} ${isActive ? "active-slot" : ""}" data-date="${dateKey}" data-slot="${slotName}">
-          <div class="slot-label">
-            <span>${label}</span>
-            <span style="display:inline-flex;gap:2px;align-items:center;">
-              ${hasHirunomi ? `<span class="slot-pill hiru">昼のみ</span>` : ""}
-              ${hasTenInSlot ? `<span class="slot-pill">10</span>` : ""}
-            </span>
-          </div>
-          <div class="chips">
-            ${d.circles.map(c => `
-              <div class="chip-group">
-                <span class="chip">${esc(c.text)}</span>
-                ${c.sub ? `<span class="ten-badge">${esc(c.sub)}</span>` : ""}
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `;
-    }
-
     function render() {
-      document.getElementById("monthLabel").textContent = `${year}年${month + 1}月`;
-      const grid = document.getElementById("calGrid");
-      grid.innerHTML = "";
-
-      const firstDow = new Date(year, month, 1).getDay();
-      const days = new Date(year, month + 1, 0).getDate();
-
-      for (let i = 0; i < firstDow; i++) {
-        const empty = document.createElement("div");
-        empty.className = "day-cell empty";
-        grid.appendChild(empty);
-      }
-
-      for (let day = 1; day <= days; day++) {
-        const key = `${year}-${pad(month + 1)}-${pad(day)}`;
-        const dow = new Date(year, month, day).getDay();
-        const data = ensureDay(key);
-
-        const cell = document.createElement("div");
-        cell.className = `day-cell ${selectedDate === key ? "selected" : ""}`;
-        cell.innerHTML = `
-          <div class="day-head">
-            <span class="day-num ${dow === 0 ? "sun" : dow === 6 ? "sat" : ""}">${day}</span>
-            ${data.ke ? `<span class="ke-hanko">ケ</span>` : ""}
-          </div>
-          ${renderSlotHtml(key, "day")}
-          ${renderSlotHtml(key, "night")}
-        `;
-
-        cell.querySelectorAll(".slot").forEach(slotEl => {
-          slotEl.addEventListener("click", async () => {
-            const clickedDate = slotEl.dataset.date;
-            const clickedSlot = slotEl.dataset.slot;
-            const alreadySelected = selectedDate === clickedDate && selectedSlot === clickedSlot;
-            selectedDate = clickedDate;
-            selectedSlot = clickedSlot;
-
-            if (alreadySelected && !isReadOnly && selectedPreset) {
-              await toggleCircle(clickedDate, clickedSlot, selectedPreset);
-            } else {
-              render();
-            }
-          });
+      document.getElementById("mlabel").textContent = `${y}年${m+1}月`;
+      document.getElementById("dows").innerHTML = ["日","月","火","水","木","金","土"].map(d=>`<div class="dow">${d}</div>`).join("");
+      const cal = document.getElementById("cal"); cal.innerHTML = "";
+      const first = new Date(y, m, 1).getDay(), last = new Date(y, m+1, 0).getDate();
+      for (let i=0;i<first;i++) cal.insertAdjacentHTML("beforeend","<div></div>");
+      for (let d=1;d<=last;d++) {
+        const k = keyOf(d), obj = dayObj(k), el = document.createElement("div");
+        el.className = `cell ${sDate===k?"sel":""}`;
+        const slot = (sn, lbl) => {
+          const s = obj[sn], ten = s.c.some(x=>x.t10), h = sn==="night" && s.h;
+          return `<div class="slot ${sn} ${sDate===k&&sSlot===sn?"act":""}" data-k="${k}" data-s="${sn}">
+            <div class="slabel"><span>${lbl}</span><span>${h?`<span class="pill">昼のみ</span>`:""}${ten?`<span class="pill">10</span>`:""}</span></div>
+            <div class="chips">${s.c.map(x=>`<span class="chip">${x.text}</span>${x.t10?`<span class="pill">10</span>`:""}`).join("")}</div></div>`;
+        };
+        el.innerHTML = `<div class="head"><span>${d}</span>${obj.ke?`<span class="ke">ケ</span>`:""}</div>${slot("day","昼")}${slot("night","夜")}`;
+        el.querySelectorAll(".slot").forEach(x => x.onclick = async () => {
+          const again = sDate===x.dataset.k && sSlot===x.dataset.s; sDate=x.dataset.k; sSlot=x.dataset.s;
+          if (again && !ro) { const list = dayObj(sDate)[sSlot].c, i = list.findIndex(v=>v.text===pre&&!v.t10); i>=0?list.splice(i,1):list.push({text:pre,t10:tag==="10"}); await save(sDate); }
+          render();
         });
-
-        grid.appendChild(cell);
+        cal.appendChild(el);
       }
-      updateDock();
+      document.getElementById("selInfo").textContent = `${sDate}（${sSlot==="day"?"昼":"夜"}）`;
     }
-
-    function updateDock() {
-      const slotLabel = selectedSlot === "day" ? "昼" : "夜";
-      document.getElementById("targetInfo").textContent = `入力先: ${selectedDate}（${slotLabel}）`;
-      document.getElementById("selectedText").textContent = `選択中: ${selectedDate}（${slotLabel}）`;
-
-      const d = ensureDay(selectedDate);
-      const names = [
-        ...d.day.circles.map(c => c.text + (c.sub ? `[${c.sub}]` : "")),
-        ...d.night.circles.map(c => c.text + (c.sub ? `[${c.sub}]` : ""))
-      ];
-      document.getElementById("summaryText").textContent = [
-        d.ke ? "【ケ】" : "",
-        d.day.hirunomi ? "【昼のみ】" : "",
-        names.join("・")
-      ].filter(Boolean).join(" ");
-    }
-
-    async function toggleCircle(dateKey, slotName, text) {
-      if (isReadOnly) return;
-      const dayObj = ensureDay(dateKey);
-      if (activeTag === "ケ") dayObj.ke = true;
-      if (activeTag === "昼のみ") dayObj.day.hirunomi = true;
-
-      const list = dayObj[slotName].circles;
-      const sub = activeTag === "10" ? "10" : "";
-      const idx = list.findIndex(c => c.text === text && (c.sub || "") === sub);
-      if (idx >= 0) list.splice(idx, 1);
-      else list.push({ text, sub });
-      render();
-      await syncDay(dateKey);
-    }
-
-    document.querySelectorAll(".tag-btn").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const tag = btn.dataset.tag;
-        activeTag = activeTag === tag ? "" : tag;
-        document.querySelectorAll(".tag-btn").forEach(b => b.classList.toggle("active", b.dataset.tag === activeTag));
-        if (isReadOnly) return;
-
-        if (tag === "ケ" && activeTag === "ケ") {
-          const d = ensureDay(selectedDate);
-          d.ke = !d.ke;
-          render();
-          await syncDay(selectedDate);
-        }
-        if (tag === "昼のみ" && activeTag === "昼のみ") {
-          const d = ensureDay(selectedDate);
-          d.day.hirunomi = !d.day.hirunomi;
-          render();
-          await syncDay(selectedDate);
-        }
-      });
+    const pr = document.getElementById("presets");
+    PRE.forEach(t => { const b = document.createElement("button"); b.className="btn pre"; b.textContent=t; b.onclick=()=>{pre=t;[...pr.children].forEach(c=>c.classList.toggle("on",c.textContent===t));}; pr.appendChild(b); });
+    pr.firstChild.classList.add("on");
+    document.querySelectorAll(".tag").forEach(b => b.onclick = async () => {
+      tag = tag===b.dataset.t ? "" : b.dataset.t; document.querySelectorAll(".tag").forEach(x=>x.classList.toggle("on",x.dataset.t===tag));
+      if (ro) return; const d = dayObj(sDate);
+      if (tag==="ケ") d.ke=!d.ke; if (tag==="昼のみ") d.night.h=!d.night.h; await save(sDate); render();
     });
-
-    document.getElementById("addCircleBtn").addEventListener("click", async () => {
-      if (isReadOnly) return;
-      const input = document.getElementById("customInput");
-      const text = input.value.trim() || selectedPreset || "○";
-      const d = ensureDay(selectedDate);
-      if (activeTag === "ケ") d.ke = true;
-      if (activeTag === "昼のみ") d.day.hirunomi = true;
-      d[selectedSlot].circles.push({ text, sub: activeTag === "10" ? "10" : "" });
-      input.value = "";
-      render();
-      await syncDay(selectedDate);
-    });
-
-    document.getElementById("toggleKeBtn").addEventListener("click", async () => {
-      if (isReadOnly) return;
-      const d = ensureDay(selectedDate);
-      d.ke = !d.ke;
-      render();
-      await syncDay(selectedDate);
-    });
-
-    document.getElementById("add10Btn").addEventListener("click", async () => {
-      if (isReadOnly) return;
-      const list = ensureDay(selectedDate)[selectedSlot].circles;
-      if (!list.length) return;
-      const last = list[list.length - 1];
-      last.sub = last.sub === "10" ? "" : "10";
-      render();
-      await syncDay(selectedDate);
-    });
-
-    document.getElementById("clearDayBtn").addEventListener("click", async () => {
-      if (isReadOnly) return;
-      delete state[selectedDate];
-      render();
-      await syncDay(selectedDate);
-    });
-
-    document.getElementById("copyLineBtn").addEventListener("click", async () => {
-      const days = new Date(year, month + 1, 0).getDate();
-      const lines = [`【やまぶきシフト ${year}年${month + 1}月（${roomId}）】`];
-      for (let day = 1; day <= days; day++) {
-        const key = `${year}-${pad(month + 1)}-${pad(day)}`;
-        const d = state[key];
-        if (!d) continue;
-        const fmt = (s) => (s.circles || []).map(x => `${x.text}${x.sub ? `(${x.sub})` : ""}`).join("");
-        const dayStr = fmt(d.day || {});
-        const nightStr = fmt(d.night || {});
-        if (d.ke || d.day?.hirunomi || dayStr || nightStr) {
-          lines.push(`${day}日${d.ke ? "[ケ]" : ""}: 昼[${d.day?.hirunomi ? "昼のみ " : ""}${dayStr || "-"}] 夜[${nightStr || "-"}]`);
-        }
+    document.getElementById("add").onclick = async () => {
+      if (ro) return; const inp = document.getElementById("custom"), t = inp.value.trim()||pre, d = dayObj(sDate);
+      if (tag==="ケ") d.ke=true; if (tag==="昼のみ") d.night.h=true; d[sSlot].c.push({text:t,t10:tag==="10"}); inp.value=""; await save(sDate); render();
+    };
+    document.getElementById("tKe").onclick = async () => { if (!ro){ dayObj(sDate).ke=!dayObj(sDate).ke; await save(sDate); render(); } };
+    document.getElementById("t10").onclick = async () => { if (!ro){ const c=dayObj(sDate)[sSlot].c; if(c.length) c.at(-1).t10=!c.at(-1).t10; await save(sDate); render(); } };
+    document.getElementById("clr").onclick = async () => { if (!ro){ delete state[sDate]; await save(sDate); render(); } };
+    document.getElementById("line").onclick = async () => {
+      const last = new Date(y,m+1,0).getDate(), lines=[`【やまぶき ${y}/${m+1} (${room})】`];
+      for (let d=1;d<=last;d++){ const k=keyOf(d), o=state[k]; if(!o)continue;
+        const f=s=>(s?.c||[]).map(x=>x.text+(x.t10?"(10)":"")).join("");
+        const n=[o.night?.h?"昼のみ":"",f(o.night)].filter(Boolean).join(" ");
+        if(o.ke||f(o.day)||n) lines.push(`${d}日${o.ke?"[ケ]":""}: 昼[${f(o.day)||"-"}] 夜[${n||"-"}]`);
       }
-      await navigator.clipboard.writeText(lines.join("\n"));
-      alert("LINE用テキストをコピーしました");
-    });
-
-    document.getElementById("prevMonth").addEventListener("click", () => {
-      month--; if (month < 0) { month = 11; year--; } render();
-    });
-    document.getElementById("nextMonth").addEventListener("click", () => {
-      month++; if (month > 11) { month = 0; year++; } render();
-    });
-
-    document.getElementById("roomInput").value = roomId;
-    document.getElementById("switchRoomBtn").addEventListener("click", () => {
-      const next = document.getElementById("roomInput").value.trim() || "yamabuki-main";
-      const u = new URL(location.href);
-      u.searchParams.set("room", next);
-      location.href = u.toString();
-    });
-
-    async function copyShare(mode) {
-      const u = new URL(location.href);
-      u.searchParams.set("room", roomId);
-      if (mode === "view") u.searchParams.set("mode", "view");
-      else u.searchParams.delete("mode");
-      await navigator.clipboard.writeText(u.toString());
-      alert(mode === "view" ? "閲覧リンクをコピーしました" : "編集リンクをコピーしました");
-    }
-    document.getElementById("copyEdit").addEventListener("click", () => copyShare("edit"));
-    document.getElementById("copyView").addEventListener("click", () => copyShare("view"));
-
-    document.getElementById("exportJson").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `yamabuki-${roomId}-${year}-${pad(month + 1)}.json`;
-      a.click();
-    });
-
-    document.getElementById("importJson").addEventListener("change", async (e) => {
-      if (isReadOnly) return;
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const imported = JSON.parse(await file.text());
-      state = { ...state, ...imported };
-      saveLocal();
-      render();
-      if (supabase) {
-        for (const k of Object.keys(imported)) await syncDay(k);
-      }
-      alert("JSONを読み込みました");
-    });
-
-    document.getElementById("modePill").textContent = isReadOnly ? "閲覧のみ" : "編集可";
-    buildPresets();
-    await loadData();
-    subscribeRealtime();
+      await navigator.clipboard.writeText(lines.join("\n")); alert("コピーしました");
+    };
+    document.getElementById("prev").onclick=()=>{m--;if(m<0){m=11;y--}render()};
+    document.getElementById("next").onclick=()=>{m++;if(m>11){m=0;y++}render()};
+    document.getElementById("room").value=room;
+    document.getElementById("sw").onclick=()=>{const u=new URL(location.href);u.searchParams.set("room",document.getElementById("room").value.trim()||"yamabuki-main");location.href=u};
+    document.getElementById("share").onclick=async()=>{const u=new URL(location.href);u.searchParams.set("room",room);await navigator.clipboard.writeText(u);alert("リンクをコピーしました")};
+    document.getElementById("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)]));a.download=`yb-${room}.json`;a.click()};
+    document.getElementById("imp").onchange=async e=>{if(ro||!e.target.files?.[0])return;Object.assign(state,JSON.parse(await e.target.files[0].text()));localStorage.setItem(lKey(),JSON.stringify(state));render()};
+    if (sb) sb.channel(`yb:${room}`).on("postgres_changes",{event:"*",schema:"public",table:"shifts",filter:`room_id=eq.${room}`},load).subscribe();
+    await load();
   </script>
 </body>
 </html>

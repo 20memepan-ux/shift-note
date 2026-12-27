@@ -1,201 +1,345 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>やまぶきシフト</title>
-  <style>
-    :root{--bg:#f3ede0;--card:#fcfaf4;--ink:#222722;--g:#355f45;--gs:#e3ece5;--gold:#d89b2b;--red:#bf432b;--line:#cfc5b0}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
-    header,main{max-width:980px;margin:0 auto}
-    header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:2px solid var(--g);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
-    main{padding:10px 8px 72px}
-    .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
-    .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
-    button,input{font:inherit;color:var(--ink)}
-    .btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap}
-    .btn.on,.btn-g{background:var(--g);color:#fff;border-color:var(--g)}
-    .pre{width:34px;height:34px;border-radius:50%}
-    .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:start}
-    .dow{text-align:center;font-size:12px;font-weight:800;padding:4px;background:var(--gs);border-radius:6px}
-    .cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;min-height:112px;display:flex;flex-direction:column;gap:3px}
-    .cell.sel{border:2px solid var(--g)}
-    .head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;gap:2px;flex-wrap:wrap}
-    .marks{display:inline-flex;gap:2px;align-items:center}
-    .ke{background:var(--red);color:#fff;padding:0 4px;border-radius:3px;font-size:9px;white-space:nowrap;line-height:1.35}
-    .ten-h{background:var(--gold);color:#1f241f;padding:0 4px;border-radius:3px;font-size:9px;white-space:nowrap;line-height:1.35;font-weight:900}
-    .slot{border-radius:6px;padding:3px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:2px}
-    .day{background:#f8efe0}.night{background:#e8edf2}.slot.act{outline:2px solid var(--gold)}
-    .slabel{display:flex;justify-content:space-between;align-items:center;gap:2px;font-size:9px;font-weight:800}
-    .pill{background:var(--gold);color:#1f241f;padding:0 3px;border-radius:4px;font-size:8px;white-space:nowrap;line-height:1.4}
-    .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;justify-items:center}
-    .chip{width:19px;height:19px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:9px;font-weight:800}
-    .view-week .grid{gap:6px}
-    .view-week .cell{min-height:190px;padding:5px}
-    .view-week .head{font-size:13px}
-    .view-week .slot{padding:5px;gap:4px}
-    .view-week .slabel{font-size:11px}
-    .view-week .chips{grid-template-columns:repeat(2,max-content);gap:4px;justify-content:center}
-    .view-week .chip{width:26px;height:26px;font-size:12px}
-    .view-week .pill{font-size:9px;padding:0 4px}
-    .dock{position:sticky;bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:10px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f1e9">
+<title>シフト表</title>
+<style>
+:root{
+  --bg:#f5f1e9; --paper:#fffdf8; --ink:#51413b; --muted:#8a766c;
+  --wine:#a86d68; --wine-soft:#f0dcd6; --sage:#a4ad96; --sage-soft:#e8ece3;
+  --gold:#d8bd8e; --gold-soft:#f4e4c9; --line:#e7d9ca; --white:#fffefa;
+  --shadow:0 8px 24px rgba(92,66,50,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:1000px;margin:auto;padding:14px 14px 32px}
+header{position:relative;text-align:center;padding:22px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow:hidden}
+header:before,header:after{content:"❀";position:absolute;color:#c99b8d;opacity:.65;font-size:25px}
+header:before{left:14px;top:18px} header:after{right:18px;bottom:20px}
+h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(32px,7vw,46px);letter-spacing:.13em;color:#86504d;margin:0}
+.subtitle{font-family:"Yu Mincho",serif;color:var(--muted);font-size:13px;letter-spacing:.12em;margin-top:5px}
+.panel{background:rgba(255,253,248,.8);border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0;box-shadow:var(--shadow)}
+.panel-title{font-family:"Yu Mincho",serif;font-weight:700;font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.panel-title:before{content:"✿";color:#b98278;font-size:17px}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.action{border:0;border-radius:17px;padding:12px 4px;min-height:76px;font-weight:700;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.action strong{font-size:27px;line-height:1}
+.action small{font-size:12px}
+.action.ke{background:var(--wine-soft);color:#85534f}
+.action.ten{background:#b7b9a1;color:white}
+.action.holiday{background:var(--gold-soft);color:#785d35}
+.action.dayonly{background:#e9e5d9;color:#625e4f}
+.action:active,.staff-btn:active,.primary:active{transform:scale(.98)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.soft-btn,.outline-btn{border:1px solid #d9c4b4;background:#fffaf3;color:#795b50;border-radius:999px;padding:9px 14px;font-weight:650}
+.staff-list{display:flex;flex-wrap:wrap;gap:8px}
+.staff-btn{width:46px;height:46px;border-radius:50%;border:1.5px solid #c9aa96;background:#fffaf3;color:#654b42;font-weight:700;font-size:18px}
+.staff-btn.active{background:#8c514d;color:white;border-color:#8c514d}
+.staff-btn.add{background:#8c514d;color:white;border-color:#8c514d;font-size:24px}
+.monthbar{display:flex;align-items:center;justify-content:center;gap:18px;margin:20px 0 12px}
+.monthbar button{width:42px;height:42px;border:1px solid #cfb5a3;border-radius:50%;background:#fffaf3;color:#805c51;font-size:23px}
+.month-label{font-family:"Yu Mincho",serif;font-size:clamp(24px,5vw,32px);font-weight:700;letter-spacing:.06em;min-width:190px;text-align:center}
+.calendar-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:17px;background:var(--paper)}
+.calendar{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:560px}
+.calendar th{padding:11px 3px;background:#f1e6dc;border-right:1px solid var(--line);font-weight:700}
+.calendar th:first-child{color:#a75d59;background:#f0dcd6}
+.calendar th:last-child{color:#718064;background:#e7ebdf;border-right:0}
+.calendar td{height:126px;vertical-align:top;border-top:1px solid var(--line);border-right:1px solid var(--line);padding:5px 4px;background:#fffdf8;cursor:pointer}
+.calendar td:last-child{border-right:0}
+.calendar td.selected{outline:2px solid #a86d68;outline-offset:-3px;background:#fff9f4}
+.calendar td.holiday-cell{background:#f4e4c9}
+.date-num{font-weight:750;font-size:15px;margin:0 0 4px 2px}
+.date-num.sun{color:#a75d59}.date-num.sat{color:#718064}
+.day-tags{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 5px}
+.day-tag{font-size:11px;font-weight:750;padding:3px 7px;border-radius:999px;background:#f0dcd6;color:#86534f;max-width:100%;overflow-wrap:anywhere}
+.day-tag.custom{background:#eee7dc;color:#6b594e}
+.day-tag.ten-tag{background:#f4e4c9;color:#795d34}
+.shift-block{border-radius:10px;padding:4px 4px 5px;margin-top:4px;min-height:27px}
+.shift-block.day{background:#f3e2dd}.shift-block.night{background:#e9ece3}
+.shift-heading{font-size:10px;font-weight:750;text-align:center;color:#72574f;margin-bottom:3px}
+.shift-heading.night{color:#65715c}
+.badges{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.person{width:23px;height:23px;min-width:23px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(115,86,69,.35);background:#fffaf4;color:#654b42;font-size:11px;font-weight:750}
+.empty-x{font-size:14px;font-weight:800;color:#8b8170;text-align:center}
+.legend-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
+.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fffaf3;border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:13px;font-weight:650}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.primary{border:0;background:#8c514d;color:white;border-radius:999px;padding:12px 20px;font-weight:700}
+.hint{font-size:12px;color:var(--muted);margin:9px 2px 0;line-height:1.6}
+dialog{border:1px solid var(--line);border-radius:20px;padding:0;width:min(94vw,480px);max-height:88vh;background:var(--paper);color:var(--ink);box-shadow:0 18px 60px #3e2d2440}
+dialog::backdrop{background:#30241f77}
+.modal-head{padding:17px 18px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal-head h2{font-family:"Yu Mincho",serif;font-size:21px;margin:0}
+.close{border:0;background:transparent;font-size:25px;color:var(--muted)}
+.modal-body{padding:16px 18px 20px;overflow:auto}
+.field{margin:0 0 15px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input{width:100%;border:1px solid #d9c8b9;border-radius:11px;background:#fffdf8;padding:11px;color:var(--ink)}
+.choice-row{display:flex;gap:8px;flex-wrap:wrap}
+.choice{border:1px solid #d9c8b9;border-radius:999px;background:#fffaf3;padding:8px 13px;color:var(--ink)}
+.choice.selected{background:#8c514d;color:white;border-color:#8c514d}
+.staff-checks{display:flex;flex-wrap:wrap;gap:7px}
+.staff-check{border:1px solid #d9c8b9;background:#fffaf3;border-radius:999px;padding:7px 11px;color:var(--ink)}
+.staff-check input{accent-color:#8c514d;margin-right:5px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.danger{border:1px solid #c98d86;color:#92544f;background:#fff8f6;border-radius:999px;padding:10px 14px}
+.secondary{border:1px solid #d9c8b9;color:#795b50;background:#fffaf3;border-radius:999px;padding:10px 14px}
+.staff-manage{display:flex;flex-direction:column;gap:8px}
+.staff-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}
+.staff-item button{border:0;background:#f8e9e5;color:#92544f;border-radius:999px;padding:6px 10px}
+@media(max-width:600px){
+ .app{padding:8px 9px 24px}.panel{padding:11px;border-radius:17px}
+ .actions{gap:6px}.action{min-height:68px;border-radius:14px}.action strong{font-size:24px}
+ .calendar td{height:116px;padding:4px 3px}.person{width:21px;height:21px;min-width:21px;font-size:10px}
+ .monthbar{gap:10px}.month-label{min-width:160px}
+}
+</style>
 </head>
 <body>
+<div class="app">
   <header>
-    <div><strong>やまぶきシフト</strong> <span id="sync" style="font-size:11px;color:var(--g)">ローカル</span></div>
-    <div class="row" style="margin:0">
-      <button class="btn on" id="vMonth">1ヶ月</button><button class="btn" id="vWeek">1週間</button>
-      <button class="btn" id="prev">&lt;</button><strong id="mlabel"></strong><button class="btn" id="next">&gt;</button>
-      <button class="btn" id="share">リンク</button><button class="btn" id="exp">書出</button>
-      <label class="btn">読込<input type="file" id="imp" accept="application/json" hidden /></label>
-    </div>
+    <h1>シフト表</h1>
+    <div class="subtitle">みんなで使うシフトカレンダー</div>
   </header>
-  <main id="main">
-    <section class="panel">
-      <div class="row" id="presets"></div>
-      <div class="row">
-        <button class="btn tag" data-t="ケ">ケ</button><button class="btn tag" data-t="10">10</button><button class="btn tag" data-t="昼のみ">昼のみ</button>
-        <input id="custom" placeholder="丸文字" maxlength="4" style="width:86px;padding:5px;border:1px solid var(--line);border-radius:8px" />
-        <button class="btn btn-g" id="add">追加</button>
-        <input id="room" style="width:105px;padding:5px;border:1px solid var(--line);border-radius:8px" /><button class="btn" id="sw">切替</button>
-      </div>
-    </section>
-    <div class="grid" id="dows"></div><div class="grid" id="cal" style="margin-top:4px"></div>
-    <section class="dock">
-      <div id="selInfo" style="font-size:12px;font-weight:800;margin-bottom:6px"></div>
-      <div class="row" style="margin:0">
-        <button class="btn" id="tKe">ケ切替</button><button class="btn" id="t10">10切替</button>
-        <button class="btn btn-g" id="line">LINEコピー</button><button class="btn" id="clr" style="color:var(--red)">クリア</button>
-      </div>
-    </section>
-  </main> 
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-    const URL_SB = "", KEY_SB = ""; // Supabase設定時に記入
-    const PRE = ["あ","ゆ","き","ま","り","大","ち","と"], p = new URLSearchParams(location.search);
-    const room = p.get("room") || "yamabuki-main", ro = p.get("mode") === "view";
-    const sb = URL_SB && KEY_SB ? createClient(URL_SB, KEY_SB) : null;
-    let y = 2027, m = 0, view = "month", weekStart = new Date(2027, 0, 1);
-    let sDate = "2027-01-01", sSlot = "day", pre = "き", tag = "", state = {};
-    const pad = n => String(n).padStart(2, "0"), lKey = () => `yb_${room}`;
-    const fmtDate = dt => `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
-    const dayObj = k => (state[k] ??= { ke:false, ten:false, day:{c:[]}, night:{c:[],h:false} });
 
-    async function load() {
-      state = JSON.parse(localStorage.getItem(lKey()) || "{}");
-      if (sb) {
-        const { data } = await sb.from("shifts").select("date_key,entries").eq("room_id", room);
-        if (data) { state = {}; data.forEach(r => state[r.date_key] = r.entries); localStorage.setItem(lKey(), JSON.stringify(state)); document.getElementById("sync").textContent = `同期:${room}`; }
-      }
-      render();
-    }
-    async function save(k) {
-      if (ro) return; localStorage.setItem(lKey(), JSON.stringify(state));
-      if (!sb) return;
-      const d = dayObj(k);
-      (d.ke || d.ten || d.night.h || d.day.c.length || d.night.c.length)
-        ? await sb.from("shifts").upsert({ room_id:room, date_key:k, note:d.ke?"ケ":"", entries:d, updated_at:new Date().toISOString() })
-        : await sb.from("shifts").delete().eq("room_id", room).eq("date_key", k);
-    }
-    function render() {
-      const main = document.getElementById("main");
-      main.classList.toggle("view-week", view === "week");
-      document.getElementById("vMonth").classList.toggle("on", view === "month");
-      document.getElementById("vWeek").classList.toggle("on", view === "week");
-      document.getElementById("dows").innerHTML = ["日","月","火","水","木","金","土"].map(d=>`<div class="dow">${d}</div>`).join("");
-      const cal = document.getElementById("cal"); cal.innerHTML = "";
+  <section class="panel">
+    <div class="topline"><h2 class="panel-title">シフト入力</h2><button class="soft-btn" id="customTagBtn">＋ 自由入力</button></div>
+    <div class="actions">
+      <button class="action ke" data-action="ke"><strong>ケ</strong><small>ケ入力</small></button>
+      <button class="action ten" data-action="ten"><strong>10</strong><small>10時出勤</small></button>
+      <button class="action holiday" data-action="holiday"><strong>休</strong><small>休日</small></button>
+      <button class="action dayonly" data-action="dayonly"><strong>×</strong><small>昼のみ</small></button>
+    </div>
+    <p class="hint">日付をカレンダーで選んでからボタンを押すと、その日に入力できます。</p>
+  </section>
 
-      const dates = [];
-      if (view === "month") {
-        document.getElementById("mlabel").textContent = `${y}年${m+1}月`;
-        const first = new Date(y, m, 1).getDay(), last = new Date(y, m+1, 0).getDate();
-        for (let i=0;i<first;i++) cal.insertAdjacentHTML("beforeend","<div></div>");
-        for (let d=1;d<=last;d++) dates.push(new Date(y, m, d));
-      } else {
-        const end = new Date(weekStart); end.setDate(end.getDate() + 6);
-        document.getElementById("mlabel").textContent = `${weekStart.getMonth()+1}/${weekStart.getDate()}〜${end.getMonth()+1}/${end.getDate()}`;
-        for (let i=0;i<7;i++){ const dt = new Date(weekStart); dt.setDate(dt.getDate()+i); dates.push(dt); }
-      }
+  <section class="panel">
+    <div class="topline"><h2 class="panel-title">スタッフ登録</h2><button class="soft-btn" id="manageStaffBtn">スタッフ管理</button></div>
+    <div class="staff-list" id="staffButtons"></div>
+    <p class="hint">スタッフを選択してから、カレンダーの日付を押すと昼・夜のシフトに追加できます。</p>
+  </section>
 
-      for (const dt of dates) {
-        const k = fmtDate(dt), obj = dayObj(k), el = document.createElement("div");
-        el.className = `cell ${sDate===k?"sel":""}`;
-        const hasTen = obj.ten || obj.day.c.some(x=>x.t10) || obj.night.c.some(x=>x.t10);
-        const slot = (sn, lbl) => {
-          const s = obj[sn], h = sn==="night" && s.h;
-          const hBadge = h ? `<span class="pill">${view==="week"?"昼のみ":"昼"}</span>` : "";
-          return `<div class="slot ${sn} ${sDate===k&&sSlot===sn?"act":""}" data-k="${k}" data-s="${sn}">
-            <div class="slabel"><span>${lbl}</span>${hBadge}</div>
-            <div class="chips">${s.c.map(x=>`<span class="chip">${x.text}</span>`).join("")}</div></div>`;
-        };
-        const label = view === "week" ? `${dt.getMonth()+1}/${dt.getDate()}` : String(dt.getDate());
-        const marks = `${obj.ke?`<span class="ke">ケ</span>`:""}${hasTen?`<span class="ten-h">10</span>`:""}`;
-        el.innerHTML = `<div class="head"><span>${label}</span><span class="marks">${marks}</span></div>${slot("day","昼")}${slot("night","夜")}`;
-        el.querySelectorAll(".slot").forEach(x => x.onclick = async () => {
-          const again = sDate===x.dataset.k && sSlot===x.dataset.s; sDate=x.dataset.k; sSlot=x.dataset.s;
-          if (again && !ro) {
-            const o = dayObj(sDate), list = o[sSlot].c, i = list.findIndex(v=>v.text===pre);
-            if (i>=0) list.splice(i,1); else { list.push({text:pre,t10:tag==="10"}); if (tag==="10") o.ten=true; }
-            await save(sDate);
-          }
-          render();
-        });
-        cal.appendChild(el);
-      }
-      document.getElementById("selInfo").textContent = `${sDate}（${sSlot==="day"?"昼":"夜"}）`;
-    }
-    const pr = document.getElementById("presets");
-    PRE.forEach(t => { const b = document.createElement("button"); b.className="btn pre"; b.textContent=t; b.onclick=()=>{pre=t;[...pr.children].forEach(c=>c.classList.toggle("on",c.textContent===t));}; pr.appendChild(b); });
-    pr.firstChild.classList.add("on");
-    document.querySelectorAll(".tag").forEach(b => b.onclick = async () => {
-      tag = tag===b.dataset.t ? "" : b.dataset.t; document.querySelectorAll(".tag").forEach(x=>x.classList.toggle("on",x.dataset.t===tag));
-      if (ro) return; const d = dayObj(sDate);
-      if (tag==="ケ") d.ke=!d.ke; if (tag==="10") d.ten=!d.ten; if (tag==="昼のみ") d.night.h=!d.night.h; await save(sDate); render();
+  <div class="monthbar">
+    <button id="prevMonth" aria-label="前の月">‹</button>
+    <div class="month-label" id="monthLabel"></div>
+    <button id="nextMonth" aria-label="次の月">›</button>
+  </div>
+
+  <div class="calendar-wrap">
+    <table class="calendar" aria-label="シフトカレンダー">
+      <thead><tr><th>日</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr></thead>
+      <tbody id="calendarBody"></tbody>
+    </table>
+  </div>
+
+  <div class="legend-row">
+    <div class="legend">
+      <span><i class="dot" style="background:#e7b8ad"></i>昼</span>
+      <span><i class="dot" style="background:#a4ad96"></i>夜</span>
+      <span><i class="dot" style="background:#e8c58e"></i>休日</span>
+    </div>
+    <button class="primary" id="editSelectedBtn">✎ 選択日を編集</button>
+  </div>
+  <p class="hint" id="saveStatus">この端末のブラウザに自動保存されます。</p>
+</div>
+
+<dialog id="dayDialog">
+  <div class="modal-head"><h2 id="dayDialogTitle">日付の編集</h2><button class="close" data-close="dayDialog">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label>日付の上部に表示するタグ（ケ・10など）</label><div class="choice-row" id="tagChoices"></div></div>
+    <div class="field"><label for="customTagsInput">自由入力（複数ある場合は「、」で区切る）</label><input id="customTagsInput" placeholder="例：早番、会議"></div>
+    <div class="field"><label>休日</label><div class="choice-row"><button class="choice" id="holidayToggle">休日にする／解除</button></div></div>
+    <div class="field"><label>昼のスタッフ</label><div class="staff-checks" id="dayStaffChecks"></div></div>
+    <div class="field"><label>夜のスタッフ</label><div class="staff-checks" id="nightStaffChecks"></div></div>
+    <div class="field"><label>昼のみ（夜の欄に × を表示）</label><div class="choice-row"><button class="choice" id="dayOnlyToggle">昼のみを切り替え</button></div></div>
+    <div class="modal-actions">
+      <button class="danger" id="clearDayBtn">この日の入力を削除</button>
+      <button class="secondary" data-close="dayDialog">キャンセル</button>
+      <button class="primary" id="saveDayBtn">保存する</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="staffDialog">
+  <div class="modal-head"><h2>スタッフ管理</h2><button class="close" data-close="staffDialog">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label for="newStaffInput">スタッフの表示文字（例：あ）</label><div class="topline"><input id="newStaffInput" maxlength="3" placeholder="頭文字" style="max-width:180px"><button class="primary" id="addStaffBtn">追加</button></div></div>
+    <div class="staff-manage" id="staffManageList"></div>
+    <p class="hint">スタッフを削除すると、カレンダー上のそのスタッフの登録も削除されます。</p>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const STORAGE_KEY = "shift-table-data-v1";
+  const defaultData = {
+    staff:["あ","ゆ","き","ま","り","大","ち","と"],
+    days:{}
+  };
+  let data;
+  try { data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData); }
+  catch { data = structuredClone(defaultData); }
+  if (!Array.isArray(data.staff)) data.staff = [...defaultData.staff];
+  if (!data.days) data.days = {};
+
+  const today = new Date();
+  let viewYear = today.getFullYear(), viewMonth = today.getMonth();
+  let selectedDate = dateKey(today);
+  let selectedStaff = null;
+  const $ = id => document.getElementById(id);
+  const dayDialog = $("dayDialog"), staffDialog = $("staffDialog");
+
+  function dateKey(date){ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`; }
+  function emptyDay(){ return {tags:[],customTags:[],holiday:false,day:[],night:[],dayOnly:false}; }
+  function getDay(key){ return data.days[key] || emptyDay(); }
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    $("saveStatus").textContent = "✓ 自動保存済み（この端末のブラウザ内）";
+  }
+  function esc(value){ return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function renderStaff(){
+    $("staffButtons").innerHTML = "";
+    data.staff.forEach(name => {
+      const b = document.createElement("button");
+      b.className = "staff-btn" + (selectedStaff === name ? " active" : "");
+      b.textContent = name; b.title = `${name}を選択`;
+      b.onclick = () => { selectedStaff = selectedStaff === name ? null : name; renderStaff(); };
+      $("staffButtons").appendChild(b);
     });
-    document.getElementById("add").onclick = async () => {
-      if (ro) return; const inp = document.getElementById("custom"), t = inp.value.trim()||pre, d = dayObj(sDate);
-      if (tag==="ケ") d.ke=true; if (tag==="10") d.ten=true; if (tag==="昼のみ") d.night.h=true; d[sSlot].c.push({text:t,t10:tag==="10"}); inp.value=""; await save(sDate); render();
-    };
-    document.getElementById("tKe").onclick = async () => { if (!ro){ dayObj(sDate).ke=!dayObj(sDate).ke; await save(sDate); render(); } };
-    document.getElementById("t10").onclick = async () => {
-      if (ro) return; const d = dayObj(sDate), c = d[sSlot].c;
-      const next = !(d.ten || c.some(x=>x.t10));
-      d.ten = next; c.forEach(x=>x.t10=next);
-      await save(sDate); render();
-    };
-    document.getElementById("clr").onclick = async () => { if (!ro){ delete state[sDate]; await save(sDate); render(); } };
-    document.getElementById("line").onclick = async () => {
-      const last = new Date(y,m+1,0).getDate(), lines=[`【やまぶき ${y}/${m+1} (${room})】`];
-      for (let d=1;d<=last;d++){ const k=`${y}-${pad(m+1)}-${pad(d)}`, o=state[k]; if(!o)continue;
-        const f=s=>(s?.c||[]).map(x=>x.text).join("");
-        const n=[o.night?.h?"昼のみ":"",f(o.night)].filter(Boolean).join(" ");
-        const mk=`${o.ke?"[ケ]":""}${o.ten?"[10]":""}`;
-        if(mk||f(o.day)||n) lines.push(`${d}日${mk}: 昼[${f(o.day)||"-"}] 夜[${n||"-"}]`);
+    const add = document.createElement("button");
+    add.className = "staff-btn add"; add.textContent = "+";
+    add.onclick = () => { staffDialog.showModal(); $("newStaffInput").focus(); };
+    $("staffButtons").appendChild(add);
+  }
+  function renderCalendar(){
+    $("monthLabel").textContent = `${viewYear}年 ${viewMonth+1}月`;
+    const first = new Date(viewYear,viewMonth,1).getDay();
+    const count = new Date(viewYear,viewMonth+1,0).getDate();
+    let html = "", day = 1;
+    for(let row=0; row<6 && day<=count; row++){
+      html += "<tr>";
+      for(let col=0; col<7; col++){
+        if((row===0 && col<first) || day>count){ html += "<td></td>"; continue; }
+        const key = `${viewYear}-${String(viewMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+        const d = getDay(key), isSelected = key===selectedDate;
+        const dateClass = col===0?"sun":col===6?"sat":"";
+        const tags = [...(d.tags||[]).map(t=>({t,cls:t==="10"?"ten-tag":""})),...(d.customTags||[]).map(t=>({t,cls:"custom"}))];
+        let tagHtml = tags.length ? `<div class="day-tags">${tags.map(x=>`<span class="day-tag ${x.cls}">${esc(x.t)}</span>`).join("")}</div>` : "";
+        const people = (list) => `<div class="badges">${(list||[]).map(n=>`<span class="person" title="${esc(n)}">${esc(n)}</span>`).join("")}</div>`;
+        let shifts = "";
+        if(d.dayOnly && (!d.day || !d.day.length)){
+          shifts += `<div class="shift-block day"><div class="shift-heading">昼</div><div class="empty-x">×</div></div>`;
+        } else if((d.day||[]).length){
+          shifts += `<div class="shift-block day"><div class="shift-heading">昼</div>${people(d.day)}</div>`;
+        }
+        if(d.dayOnly){
+          shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div><div class="empty-x">×</div></div>`;
+        } else if((d.night||[]).length){
+          shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div>${people(d.night)}</div>`;
+        }
+        html += `<td data-date="${key}" class="${(d.holiday?"holiday-cell ":"")+(isSelected?"selected":"")}">
+          <div class="date-num ${dateClass}">${day}</div>${tagHtml}
+          ${d.holiday && !shifts ? '<div class="shift-block" style="background:#f4e4c9;text-align:center;font-weight:750">休</div>' : ""}
+          ${shifts}
+        </td>`;
+        day++;
       }
-      await navigator.clipboard.writeText(lines.join("\n")); alert("コピーしました");
+      html += "</tr>";
+    }
+    $("calendarBody").innerHTML = html;
+    $("calendarBody").querySelectorAll("td[data-date]").forEach(td => {
+      td.addEventListener("click", () => {
+        selectedDate = td.dataset.date;
+        if(selectedStaff){
+          openDayEditor();
+          const dayChecks = $("dayStaffChecks").querySelector(`input[value="${CSS.escape(selectedStaff)}"]`);
+          const nightChecks = $("nightStaffChecks").querySelector(`input[value="${CSS.escape(selectedStaff)}"]`);
+          if(dayChecks && !dayChecks.checked) dayChecks.checked = true;
+          else if(nightChecks && !nightChecks.checked) nightChecks.checked = true;
+          else if(dayChecks) dayChecks.checked = false;
+          selectedStaff = null; renderStaff();
+        } else { renderCalendar(); openDayEditor(); }
+      });
+    });
+  }
+  function buildChecks(containerId, selected){
+    $(containerId).innerHTML = data.staff.map(name =>
+      `<label class="staff-check"><input type="checkbox" value="${esc(name)}" ${selected.includes(name)?"checked":""}>${esc(name)}</label>`
+    ).join("");
+  }
+  function openDayEditor(){
+    const d = JSON.parse(JSON.stringify(getDay(selectedDate)));
+    $("dayDialogTitle").textContent = `${selectedDate.replaceAll("-","/")} の編集`;
+    $("tagChoices").innerHTML = "";
+    ["ケ","10"].forEach(tag => {
+      const b = document.createElement("button");
+      b.className = "choice" + (d.tags.includes(tag)?" selected":"");
+      b.textContent = tag;
+      b.onclick = () => { d.tags = d.tags.includes(tag) ? d.tags.filter(x=>x!==tag) : [...d.tags,tag]; b.classList.toggle("selected"); };
+      $("tagChoices").appendChild(b);
+    });
+    $("customTagsInput").value = (d.customTags||[]).join("、");
+    $("holidayToggle").classList.toggle("selected",!!d.holiday);
+    $("holidayToggle").onclick = () => { d.holiday=!d.holiday; $("holidayToggle").classList.toggle("selected",d.holiday); };
+    $("dayOnlyToggle").classList.toggle("selected",!!d.dayOnly);
+    $("dayOnlyToggle").onclick = () => { d.dayOnly=!d.dayOnly; $("dayOnlyToggle").classList.toggle("selected",d.dayOnly); };
+    buildChecks("dayStaffChecks",d.day||[]);
+    buildChecks("nightStaffChecks",d.night||[]);
+    $("saveDayBtn").onclick = () => {
+      d.customTags = $("customTagsInput").value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
+      d.day = [...$("dayStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
+      d.night = [...$("nightStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
+      data.days[selectedDate] = d; save(); dayDialog.close(); renderCalendar();
     };
-    document.getElementById("vMonth").onclick = () => { view="month"; render(); };
-    document.getElementById("vWeek").onclick = () => {
-      view="week"; const [yy,mm,dd]=sDate.split("-").map(Number), dt=new Date(yy,mm-1,dd);
-      dt.setDate(dt.getDate()-dt.getDay()); weekStart=dt; render();
+    $("clearDayBtn").onclick = () => {
+      if(confirm("この日の入力をすべて削除しますか？")){ delete data.days[selectedDate]; save(); dayDialog.close(); renderCalendar(); }
     };
-    document.getElementById("prev").onclick = () => {
-      if (view==="month"){ m--; if(m<0){m=11;y--} } else { weekStart.setDate(weekStart.getDate()-7); y=weekStart.getFullYear(); m=weekStart.getMonth(); }
-      render();
-    };
-    document.getElementById("next").onclick = () => {
-      if (view==="month"){ m++; if(m>11){m=0;y++} } else { weekStart.setDate(weekStart.getDate()+7); y=weekStart.getFullYear(); m=weekStart.getMonth(); }
-      render();
-    };
-    document.getElementById("room").value=room;
-    document.getElementById("sw").onclick=()=>{const u=new URL(location.href);u.searchParams.set("room",document.getElementById("room").value.trim()||"yamabuki-main");location.href=u};
-    document.getElementById("share").onclick=async()=>{const u=new URL(location.href);u.searchParams.set("room",room);await navigator.clipboard.writeText(u);alert("リンクをコピーしました")};
-    document.getElementById("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)]));a.download=`yb-${room}.json`;a.click()};
-    document.getElementById("imp").onchange=async e=>{if(ro||!e.target.files?.[0])return;Object.assign(state,JSON.parse(await e.target.files[0].text()));localStorage.setItem(lKey(),JSON.stringify(state));render()};
-    if (sb) sb.channel(`yb:${room}`).on("postgres_changes",{event:"*",schema:"public",table:"shifts",filter:`room_id=eq.${room}`},load).subscribe();
-    await load();
-  </script>
+    dayDialog.showModal();
+  }
+  function addTag(tag){
+    if(!selectedDate){ alert("先にカレンダーの日付を選んでね。"); return; }
+    const d = getDay(selectedDate);
+    if(tag==="holiday") d.holiday = !d.holiday;
+    else if(tag==="dayonly") d.dayOnly = !d.dayOnly;
+    else d.tags = d.tags.includes(tag) ? d.tags.filter(x=>x!==tag) : [...d.tags,tag];
+    data.days[selectedDate]=d; save(); renderCalendar();
+  }
+  document.querySelectorAll("[data-action]").forEach(b => b.onclick=()=>addTag(({ke:"ケ",ten:"10",holiday:"holiday",dayonly:"dayonly"})[b.dataset.action]));
+  $("customTagBtn").onclick = () => {
+    const value = prompt("日付の上部に表示する文字・数字を入力してね（例：早番、会議）");
+    if(value && value.trim()){
+      const d=getDay(selectedDate); d.customTags.push(value.trim()); data.days[selectedDate]=d; save(); renderCalendar();
+    }
+  };
+  $("prevMonth").onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--;}renderCalendar();};
+  $("nextMonth").onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++;}renderCalendar();};
+  $("editSelectedBtn").onclick=()=>openDayEditor();
+  $("manageStaffBtn").onclick=()=>{renderStaffManager();staffDialog.showModal();};
+  function renderStaffManager(){
+    $("staffManageList").innerHTML = data.staff.map(name=>`<div class="staff-item"><strong>${esc(name)}</strong><button data-remove="${esc(name)}">削除</button></div>`).join("") || "<p>スタッフが登録されていません。</p>";
+    $("staffManageList").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{
+      const name=b.dataset.remove;
+      if(confirm(`「${name}」をスタッフ一覧から削除しますか？`)){
+        data.staff=data.staff.filter(x=>x!==name);
+        Object.values(data.days).forEach(d=>{d.day=(d.day||[]).filter(x=>x!==name);d.night=(d.night||[]).filter(x=>x!==name);});
+        save();renderStaff();renderStaffManager();renderCalendar();
+      }
+    });
+  }
+  $("addStaffBtn").onclick=()=>{
+    const name=$("newStaffInput").value.trim();
+    if(!name)return;
+    if(data.staff.includes(name)){alert("そのスタッフは登録済みです。");return;}
+    data.staff.push(name);$("newStaffInput").value="";save();renderStaff();renderStaffManager();
+  };
+  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+  $("newStaffInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addStaffBtn").click();});
+  renderStaff();renderCalendar();
+})();
+</script>
 </body>
 </html>
-

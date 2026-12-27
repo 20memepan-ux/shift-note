@@ -3,40 +3,507 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>シフトノートテスト</title>
+  <title>やまぶきシフト</title>
   <style>
-    body { font-family: sans-serif; background: #f5f2ec; margin: 12px; }
-    .top { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .cell { background: #fff; border: 1px solid #ccc; min-height: 70px; padding: 4px; font-size: 12px; }
+    :root {
+      --bg: #fdfaf3;
+      --card: #ffffff;
+      --ink: #3a3532;
+      --muted: #8c827a;
+      --yamabuki: #f6c445;
+      --yamabuki-soft: #fff4cf;
+      --mint-soft: #eef6f0;
+      --day-bg: #fff6ea;
+      --night-bg: #f3f1fc;
+      --border: #ede4d8;
+      --sun: #e06d53;
+      --sat: #5b89b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 12px;
+    }
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--yamabuki);
+      border: 2.5px solid #3a3532;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 11px;
+      line-height: 1.05;
+      color: #3a3532;
+      box-shadow: 0 3px 0 rgba(58, 53, 50, 0.12);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+    }
+    .sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: var(--yamabuki);
+      border-color: #e4b030;
+      font-weight: 700;
+    }
+    button.active {
+      background: #3a3532;
+      color: #fff;
+      border-color: #3a3532;
+    }
+    .panel {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(140, 130, 122, 0.06);
+    }
+    .panel-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .maru-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      font-weight: 700;
+      background: var(--yamabuki-soft);
+      border-color: #ebd28a;
+    }
+    .maru-btn.active {
+      background: var(--yamabuki);
+      color: var(--ink);
+      border-color: #3a3532;
+    }
+    .dow-grid, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .dow {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 0;
+    }
+    .dow:nth-child(1) { color: var(--sun); }
+    .dow:nth-child(7) { color: var(--sat); }
+    .cell {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      min-height: 132px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+    .cell.selected {
+      border-color: #3a3532;
+      box-shadow: 0 0 0 2px var(--yamabuki-soft);
+    }
+    .cell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .day-num.sun { color: var(--sun); }
+    .day-num.sat { color: var(--sat); }
+    .tags {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .tag-pill {
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--mint-soft);
+      color: #3b634b;
+      font-weight: 700;
+    }
+    .tag-pill.rest {
+      background: #ffe7e4;
+      color: var(--sun);
+    }
+    .slot {
+      border-radius: 10px;
+      padding: 4px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .slot.day { background: var(--day-bg); }
+    .slot.night { background: var(--night-bg); }
+    .slot-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .slot input {
+      width: 100%;
+      border: 1px solid rgba(58, 53, 50, 0.12);
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-size: 0.74rem;
+      color: var(--ink);
+    }
+    .slot input:focus {
+      outline: 2px solid var(--yamabuki);
+      background: #fff;
+    }
+    .memo-input {
+      width: 100%;
+      border: 1px dashed var(--border);
+      background: #fcfbfa;
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 0.7rem;
+      color: var(--ink);
+    }
+    .detail-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 86px;
+      margin-top: 8px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      padding: 10px;
+      font-size: 0.85rem;
+      background: #fdfaf3;
+      color: var(--ink);
+    }
+    @media (max-width: 640px) {
+      body { padding: 8px; }
+      .dow-grid, .cal-grid { gap: 3px; }
+      .cell { padding: 4px; border-radius: 10px; min-height: 120px; }
+      .slot input { font-size: 0.68rem; padding: 3px 4px; }
+    }
   </style>
 </head>
 <body>
-  <div class="top">
-    <button id="prev">&lt;</button>
-    <strong id="label">2027年1月</strong>
-    <button id="next">&gt;</button>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">やまぶき<br>シフト</div>
+        <div>
+          <h1>シフトノート</h1>
+          <div class="sub">昼・夜それぞれの枠に直接入力できます</div>
+        </div>
+      </div>
+      <div class="month-nav">
+        <button id="prevMonth">&lt;</button>
+        <strong id="monthLabel">2027年1月</strong>
+        <button id="nextMonth">&gt;</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-title">丸文字スタンプ（選ぶと下のボタンで昼・夜どちらにも差し込み可能）</div>
+      <div class="chips" id="presetChips"></div>
+      <div class="chips" style="margin-bottom:0;">
+        <button class="primary" id="insertDayBtn">選択日の「昼」に足す</button>
+        <button class="primary" id="insertNightBtn">選択日の「夜」に足す</button>
+        <button id="toggleKeBtn">ケ</button>
+        <button id="toggle10Btn">10</button>
+        <button id="toggleRestBtn">休</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="dow-grid">
+        <div class="dow">日</div><div class="dow">月</div><div class="dow">火</div>
+        <div class="dow">水</div><div class="dow">木</div><div class="dow">金</div><div class="dow">土</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="detail-bar">
+        <div>選択中: <strong id="selectedLabel">2027-01-01</strong></div>
+        <div class="chips" style="margin:0;">
+          <button class="primary" id="copyLineBtn">LINE用コピー</button>
+          <button id="clearDayBtn">この日を消す</button>
+        </div>
+      </div>
+      <textarea id="linePreview" readonly></textarea>
+    </section>
   </div>
-  <div class="grid" id="grid"></div>
+
   <script>
-    let y = 2027, m = 0;
-    function draw() {
-      document.getElementById("label").textContent = `${y}年${m + 1}月`;
-      const g = document.getElementById("grid");
-      g.innerHTML = "";
-      const first = new Date(y, m, 1).getDay();
-      const last = new Date(y, m + 1, 0).getDate();
-      for (let i = 0; i < first; i++) g.appendChild(document.createElement("div"));
-      for (let d = 1; d <= last; d++) {
-        const c = document.createElement("div");
-        c.className = "cell";
-        c.textContent = d;
-        g.appendChild(c);
+    const STORAGE_KEY = "yamabuki_shift_cute_v1";
+    const PRESETS = ["あ", "ゆ", "き", "ま", "り", "大", "ち", "と"];
+
+    let state = loadState();
+    let year = 2027;
+    let month = 0;
+    let selected = "2027-01-01";
+    let activeMaru = "と";
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && saved.days) return saved;
+      } catch (_) {}
+      return { days: {} };
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function dayData(key) {
+      if (!state.days[key]) {
+        state.days[key] = { day: "", night: "", memo: "", tags: [] };
+      }
+      return state.days[key];
+    }
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function dateKey(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
+
+    function appendToSlot(slotName) {
+      const d = dayData(selected);
+      const current = d[slotName].trim();
+      d[slotName] = current ? `${current} ${activeMaru}` : activeMaru;
+      save();
+      render();
+    }
+
+    function toggleTag(tag) {
+      const d = dayData(selected);
+      const i = d.tags.indexOf(tag);
+      if (i >= 0) d.tags.splice(i, 1);
+      else d.tags.push(tag);
+      save();
+      render();
+    }
+
+    function renderPresets() {
+      const wrap = document.getElementById("presetChips");
+      wrap.innerHTML = "";
+      PRESETS.forEach(ch => {
+        const b = document.createElement("button");
+        b.className = "maru-btn" + (activeMaru === ch ? " active" : "");
+        b.textContent = ch;
+        b.onclick = () => {
+          activeMaru = ch;
+          renderPresets();
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderCalendar() {
+      document.getElementById("monthLabel").textContent = `${year}年${month + 1}月`;
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
+
+      const firstDow = new Date(year, month, 1).getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDow; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cell empty";
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const key = dateKey(year, month, day);
+        const dow = new Date(year, month, day).getDay();
+        const d = dayData(key);
+
+        const cell = document.createElement("div");
+        cell.className = "cell" + (key === selected ? " selected" : "");
+        cell.onclick = () => {
+          selected = key;
+          renderSelectionOnly();
+        };
+
+        const top = document.createElement("div");
+        top.className = "cell-top";
+        const num = document.createElement("span");
+        num.className = "day-num" + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
+        num.textContent = day;
+
+        const tags = document.createElement("div");
+        tags.className = "tags";
+        d.tags.forEach(t => {
+          const pill = document.createElement("span");
+          pill.className = "tag-pill" + (t === "休" ? " rest" : "");
+          pill.textContent = t;
+          tags.appendChild(pill);
+        });
+        top.append(num, tags);
+
+        const daySlot = makeSlot("昼", "day", d.day, key, "day");
+        const nightSlot = makeSlot("夜", "night", d.night, key, "night");
+
+        const memo = document.createElement("input");
+        memo.className = "memo-input";
+        memo.placeholder = "メモ";
+        memo.value = d.memo;
+        memo.onfocus = () => { selected = key; renderSelectionOnly(); };
+        memo.oninput = (e) => {
+          d.memo = e.target.value;
+          save();
+          renderPreview();
+        };
+
+        cell.append(top, daySlot, nightSlot, memo);
+        grid.appendChild(cell);
       }
     }
-    document.getElementById("prev").onclick = () => { m--; if (m < 0) { m = 11; y--; } draw(); };
-    document.getElementById("next").onclick = () => { m++; if (m > 11) { m = 0; y++; } draw(); };
-    draw();
+
+    function makeSlot(label, cls, value, key, field) {
+      const box = document.createElement("div");
+      box.className = `slot ${cls}`;
+      const lbl = document.createElement("div");
+      lbl.className = "slot-label";
+      lbl.textContent = label;
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.value = value;
+      input.placeholder = `${label}を入力`;
+      input.onfocus = () => {
+        selected = key;
+        renderSelectionOnly();
+      };
+      input.oninput = (e) => {
+        dayData(key)[field] = e.target.value;
+        save();
+        renderPreview();
+      };
+
+      box.append(lbl, input);
+      return box;
+    }
+
+    function renderSelectionOnly() {
+      document.querySelectorAll(".cell[data-key]").forEach(el => {
+        el.classList.toggle("selected", el.dataset.key === selected);
+      });
+      renderPreview();
+    }
+
+    function renderPreview() {
+      document.getElementById("selectedLabel").textContent = selected;
+      const d = dayData(selected);
+      const lines = [
+        `【${selected}】${d.tags.length ? " (" + d.tags.join("・") + ")" : ""}`,
+        `昼：${d.day || "なし"}`,
+        `夜：${d.night || "なし"}`,
+        d.memo ? `メモ：${d.memo}` : null
+      ].filter(Boolean);
+      document.getElementById("linePreview").value = lines.join("\n");
+    }
+
+    function render() {
+      renderPresets();
+      renderCalendar();
+      document.querySelectorAll("#calGrid .cell:not(.empty)").forEach((el, idx) => {
+        const firstDow = new Date(year, month, 1).getDay();
+        const day = idx + 1;
+        el.dataset.key = dateKey(year, month, day);
+        if (firstDow === 0) return;
+      });
+      renderPreview();
+    }
+
+    document.getElementById("prevMonth").onclick = () => {
+      month--;
+      if (month < 0) { month = 11; year--; }
+      render();
+    };
+    document.getElementById("nextMonth").onclick = () => {
+      month++;
+      if (month > 11) { month = 0; year++; }
+      render();
+    };
+    document.getElementById("insertDayBtn").onclick = () => appendToSlot("day");
+    document.getElementById("insertNightBtn").onclick = () => appendToSlot("night");
+    document.getElementById("toggleKeBtn").onclick = () => toggleTag("ケ");
+    document.getElementById("toggle10Btn").onclick = () => toggleTag("10");
+    document.getElementById("toggleRestBtn").onclick = () => toggleTag("休");
+    document.getElementById("copyLineBtn").onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById("linePreview").value);
+      alert("LINE用テキストをコピーしました");
+    };
+    document.getElementById("clearDayBtn").onclick = () => {
+      delete state.days[selected];
+      save();
+      render();
+    };
+
+    render();
   </script>
 </body>
 </html>

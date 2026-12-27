@@ -32,7 +32,7 @@
     }
 
     .app {
-      max-width: 720px;
+      max-width: 820px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -66,7 +66,7 @@
     }
 
     .month-label {
-      min-width: 104px;
+      min-width: 108px;
       text-align: center;
       font-weight: 700;
     }
@@ -136,7 +136,7 @@
       background: #fff;
       border: 1.5px solid var(--line);
       border-radius: 10px;
-      min-height: 124px;
+      min-height: 128px;
       padding: 4px;
       display: flex;
       flex-direction: column;
@@ -175,16 +175,23 @@
       font-size: 10px;
     }
 
+    .slots-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      flex: 1;
+      min-height: 92px;
+    }
+
     .shift-slot {
       border-radius: 7px;
-      padding: 3px 4px;
+      padding: 3px;
       display: flex;
       flex-direction: column;
       gap: 2px;
       cursor: pointer;
       border: 1.5px solid transparent;
-      min-height: 46px;
-      flex: 1;
+      min-width: 0;
     }
 
     .shift-day { background: var(--day-bg); }
@@ -210,8 +217,8 @@
     }
 
     .mini-circle {
-      width: 19px;
-      height: 19px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       border: 1px solid var(--ink);
       background: #fff;
@@ -254,11 +261,20 @@
       color: var(--muted);
     }
 
+    .err-box {
+      color: #b54848;
+      font-size: 12px;
+      margin-top: 6px;
+      white-space: pre-wrap;
+    }
+
     @media (max-width: 640px) {
       body { padding: 6px; }
       .dow-grid, .cal-grid { gap: 3px; }
-      .cell { min-height: 118px; padding: 3px; border-radius: 8px; }
-      .mini-circle { width: 17px; height: 17px; font-size: 9px; }
+      .cell { min-height: 120px; padding: 3px; border-radius: 8px; }
+      .slots-split { gap: 2px; }
+      .shift-slot { padding: 2px; border-radius: 6px; }
+      .mini-circle { width: 16px; height: 16px; font-size: 9px; }
       button { padding: 6px 9px; font-size: 12px; }
     }
   </style>
@@ -275,17 +291,17 @@
     </div>
 
     <div class="card">
-      <div class="section-title">入力先</div>
+      <div class="section-title">入力先（タップまたはボタンで切替）</div>
       <div class="row">
         <button type="button" id="slotDayBtn" class="active">昼に入れる</button>
         <button type="button" id="slotNightBtn">夜に入れる</button>
       </div>
 
-      <div class="section-title">丸文字プリセット（タップで選択 → 日付/昼夜タップで追加・解除 / 丸タップで削除）</div>
+      <div class="section-title">丸文字プリセット（タップで選択 → 昼/夜タップで追加・解除 / 丸タップで個別削除）</div>
       <div class="row" id="presetRow"></div>
       <div class="row" style="margin-top:-4px;">
-        <input type="text" id="presetInput" placeholder="追加（例: な）" maxlength="2" style="max-width:130px;" />
-        <button type="button" id="addPresetBtn" class="primary">追加</button>
+        <input type="text" id="presetInput" placeholder="プリセット追加（例: な）" maxlength="2" style="max-width:150px;" />
+        <button type="button" id="addPresetBtn" class="primary">プリセット追加</button>
         <button type="button" id="togglePresetDelBtn">削除モード: OFF</button>
       </div>
 
@@ -314,7 +330,7 @@
 
     <div class="card">
       <div class="dock-top">
-        <div id="selectedLabel">選択中: -</div>
+        <div id="selectedLabel">選択中: 2027-01-01（昼）</div>
         <div id="selectedSummary">未入力</div>
       </div>
       <div class="row">
@@ -329,137 +345,329 @@
         <input type="text" id="roomInput" placeholder="共有ルーム名" style="max-width: 170px;" />
         <button type="button" id="applyRoomBtn">ルーム反映</button>
       </div>
+      <div class="err-box" id="errBox"></div>
     </div>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
-    // ★ 必要に応じてFirebase Realtime Database設定を記入してください
-    const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
-    };
-
-    const DEFAULT_PRESETS = ["あ", "ゆ", "き", "ま", "り", "大", "ち", "と"];
-    const TAGS = ["ケ（上部）", "10", "休", "昼のみ"];
-    const STORAGE_KEY = "shift_note_state_v1";
-    const PRESETS_KEY = "shift_note_presets_v1";
-
-    let year = 2027;
-    let month = 0;
-    let selectedKey = "2027-01-01";
-    let selectedSlot = "day";
-    let activeTool = { type: "circle", value: "き" };
-    let presetDeleteMode = false;
-    let roomName = "default-room";
-
-    let presets = [...DEFAULT_PRESETS];
-    let state = { days: {} };
-    let dbRef = null;
-    let isRemoteApplying = false;
-
-    function formatKey(y, m, d) {
-      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    }
-
-    function safeGet(key, fallback) {
-      try {
-        const v = localStorage.getItem(key);
-        return v === null ? fallback : v;
-      } catch {
-        return fallback;
-      }
-    }
-
-    function safeSet(key, val) {
-      try {
-        localStorage.setItem(key, val);
-      } catch {}
-    }
-
-    function loadPresets() {
-      try {
-        const parsed = JSON.parse(safeGet(PRESETS_KEY, "null"));
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          presets = parsed.map((x) => String(x)).filter(Boolean);
-          return;
-        }
-      } catch {}
-      presets = [...DEFAULT_PRESETS];
-    }
-
-    function savePresets() {
-      safeSet(PRESETS_KEY, JSON.stringify(presets));
-    }
-
-    function normalizeDay(raw) {
-      const d = raw && typeof raw === "object" ? raw : {};
-      return {
-        ke: Boolean(d.ke),
-        dayCircles: Array.isArray(d.dayCircles)
-          ? [...d.dayCircles]
-          : (Array.isArray(d.circles) ? [...d.circles] : []),
-        nightCircles: Array.isArray(d.nightCircles) ? [...d.nightCircles] : [],
-        dayNotes: Array.isArray(d.dayNotes) ? [...d.dayNotes] : [],
-        notes: Array.isArray(d.notes) ? [...d.notes] : []
+    window.addEventListener("error", function (e) {
+      var box = document.getElementById("errBox");
+      if (box) box.textContent = "JSエラー: " + e.message + " (line " + e.lineno + ")";
+    });
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" onerror="window.__fbErr=1"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" onerror="window.__fbErr=1"></script>
+  <script>
+    (function () {
+      // ★ 必要に応じてFirebase Realtime Database設定を記入してください
+      var FIREBASE_CONFIG = {
+        apiKey: "",
+        authDomain: "",
+        databaseURL: "",
+        projectId: "",
+        storageBucket: "",
+        messagingSenderId: "",
+        appId: ""
       };
-    }
 
-    function getDayData(key) {
-      const normalized = normalizeDay(state.days[key]);
-      state.days[key] = normalized;
-      return normalized;
-    }
+      var DEFAULT_PRESETS = ["あ", "ゆ", "き", "ま", "り", "大", "ち", "と"];
+      var TAGS = ["ケ（上部）", "10", "休", "昼のみ"];
+      var STORAGE_KEY = "shift_note_state_v1";
+      var PRESETS_KEY = "shift_note_presets_v1";
 
-    function loadLocal() {
-      roomName = safeGet("shift_note_room", "default-room");
-      try {
-        const parsed = JSON.parse(safeGet(STORAGE_KEY, "{}"));
-        state.days = {};
-        if (parsed && parsed.days && typeof parsed.days === "object") {
-          Object.keys(parsed.days).forEach((k) => {
-            state.days[k] = normalizeDay(parsed.days[k]);
+      var year = 2027;
+      var month = 0;
+      var selectedKey = "2027-01-01";
+      var selectedSlot = "day";
+      var activeTool = { type: "circle", value: "き" };
+      var presetDeleteMode = false;
+      var roomName = "default-room";
+
+      var presets = DEFAULT_PRESETS.slice();
+      var state = { days: {} };
+      var dbRef = null;
+      var isRemoteApplying = false;
+
+      function formatKey(y, m, d) {
+        return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      }
+
+      function safeGet(key, fallback) {
+        try {
+          var v = localStorage.getItem(key);
+          return v === null ? fallback : v;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function loadPresets() {
+        try {
+          var parsed = JSON.parse(safeGet(PRESETS_KEY, "null"));
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            presets = parsed.map(function (x) { return String(x); }).filter(Boolean);
+            return;
+          }
+        } catch (e) {}
+        presets = DEFAULT_PRESETS.slice();
+      }
+
+      function savePresets() {
+        safeSet(PRESETS_KEY, JSON.stringify(presets));
+      }
+
+      function normalizeDay(raw) {
+        var d = raw && typeof raw === "object" ? raw : {};
+        return {
+          ke: Boolean(d.ke),
+          dayCircles: Array.isArray(d.dayCircles)
+            ? d.dayCircles.slice()
+            : (Array.isArray(d.circles) ? d.circles.slice() : []),
+          nightCircles: Array.isArray(d.nightCircles) ? d.nightCircles.slice() : [],
+          dayNotes: Array.isArray(d.dayNotes) ? d.dayNotes.slice() : [],
+          notes: Array.isArray(d.notes) ? d.notes.slice() : []
+        };
+      }
+
+      function getDayData(key) {
+        var normalized = normalizeDay(state.days[key]);
+        state.days[key] = normalized;
+        return normalized;
+      }
+
+      function loadLocal() {
+        roomName = safeGet("shift_note_room", "default-room");
+        try {
+          var parsed = JSON.parse(safeGet(STORAGE_KEY, "{}"));
+          state.days = {};
+          if (parsed && parsed.days && typeof parsed.days === "object") {
+            Object.keys(parsed.days).forEach(function (k) {
+              state.days[k] = normalizeDay(parsed.days[k]);
+            });
+          }
+        } catch (e) {
+          state.days = {};
+        }
+      }
+
+      function saveState() {
+        safeSet(STORAGE_KEY, JSON.stringify(state));
+        if (dbRef && !isRemoteApplying) {
+          dbRef.set(state).catch(function () {
+            var el = document.getElementById("syncStatus");
+            if (el) el.textContent = "同期: 書き込みエラー（ローカル保存済）";
           });
         }
-      } catch {
-        state.days = {};
       }
-    }
 
-    function saveState() {
-      safeSet(STORAGE_KEY, JSON.stringify(state));
-      if (dbRef && !isRemoteApplying) {
-        dbRef.set(state).catch(() => {
-          const el = document.getElementById("syncStatus");
-          if (el) el.textContent = "同期: 書き込みエラー（ローカル保存済）";
+      function initFirebase() {
+        var statusEl = document.getElementById("syncStatus");
+        var roomInput = document.getElementById("roomInput");
+        if (roomInput) roomInput.value = roomName;
+
+        if (!FIREBASE_CONFIG.databaseURL || !FIREBASE_CONFIG.apiKey || window.__fbErr || typeof firebase === "undefined") {
+          if (statusEl) statusEl.textContent = "同期: ローカルのみ（Firebase未設定）";
+          return;
+        }
+
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+          dbRef = firebase.database().ref("shiftNotes/" + roomName);
+          if (statusEl) statusEl.textContent = "同期: 接続中（" + roomName + "）";
+
+          dbRef.on("value", function (snap) {
+            var val = snap.val();
+            if (!val || !val.days) return;
+            isRemoteApplying = true;
+            state.days = {};
+            Object.keys(val.days).forEach(function (k) {
+              state.days[k] = normalizeDay(val.days[k]);
+            });
+            safeSet(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+            isRemoteApplying = false;
+            if (statusEl) statusEl.textContent = "同期: リアルタイム接続中（" + roomName + "）";
+          });
+        } catch (e) {
+          if (statusEl) statusEl.textContent = "同期: エラー（" + e.message + "）";
+        }
+      }
+
+      function toggleInArray(arr, val) {
+        var idx = arr.indexOf(val);
+        if (idx >= 0) arr.splice(idx, 1);
+        else arr.push(val);
+      }
+
+      function applyTool(key, slot, tool) {
+        var data = getDayData(key);
+        if (!tool) return;
+        if (tool.type === "ke") {
+          data.ke = !data.ke;
+        } else if (tool.type === "circle" && tool.value) {
+          var arr = slot === "night" ? data.nightCircles : data.dayCircles;
+          toggleInArray(arr, tool.value);
+        } else if (tool.type === "note" && tool.value) {
+          var arrN = slot === "night" ? data.notes : data.dayNotes;
+          toggleInArray(arrN, tool.value);
+        }
+        saveState();
+      }
+
+      function setSlot(slot) {
+        selectedSlot = slot;
+        document.getElementById("slotDayBtn").classList.toggle("active", slot === "day");
+        document.getElementById("slotNightBtn").classList.toggle("active", slot === "night");
+        renderCalendar();
+        renderDock();
+      }
+
+      function renderPresets() {
+        var row = document.getElementById("presetRow");
+        if (!row) return;
+        row.innerHTML = "";
+        presets.forEach(function (ch, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = presetDeleteMode ? (ch + " ×") : ch;
+          btn.classList.toggle("active", !presetDeleteMode && activeTool.type === "circle" && activeTool.value === ch);
+          btn.onclick = function () {
+            if (presetDeleteMode) {
+              if (presets.length <= 1) {
+                alert("プリセットは最低1つ残してください");
+                return;
+              }
+              presets.splice(idx, 1);
+              if (activeTool.type === "circle" && activeTool.value === ch) {
+                activeTool = { type: "circle", value: presets[0] };
+              }
+              savePresets();
+              renderPresets();
+              return;
+            }
+            activeTool = { type: "circle", value: ch };
+            renderPresets();
+            renderTags();
+          };
+          row.appendChild(btn);
         });
       }
-    }
 
-    function initFirebase() {
-      const statusEl = document.getElementById("syncStatus");
-      const roomInput = document.getElementById("roomInput");
-      if (roomInput) roomInput.value = roomName;
-
-      if (!FIREBASE_CONFIG.databaseURL || !FIREBASE_CONFIG.apiKey || typeof firebase === "undefined") {
-        if (statusEl) statusEl.textContent = "同期: ローカルのみ（Firebase未設定）";
-        return;
+      function renderTags() {
+        var row = document.getElementById("tagRow");
+        if (!row) return;
+        row.innerHTML = "";
+        TAGS.forEach(function (tag) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = tag;
+          var isKe = tag.indexOf("ケ") === 0;
+          var active = isKe ? activeTool.type === "ke" : (activeTool.type === "note" && activeTool.value === tag);
+          btn.classList.toggle("active", active);
+          btn.onclick = function () {
+            presetDeleteMode = false;
+            var delBtn = document.getElementById("togglePresetDelBtn");
+            if (delBtn) {
+              delBtn.textContent = "削除モード: OFF";
+              delBtn.classList.remove("active");
+            }
+            activeTool = isKe ? { type: "ke", value: "" } : { type: "note", value: tag };
+            renderPresets();
+            renderTags();
+          };
+          row.appendChild(btn);
+        });
       }
 
-      try {
-        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-        dbRef = firebase.database().ref(`shiftNotes/${roomName}`);
-        if (statusEl) statusEl.textContent = `同期: 接続中（${roomName}）`;
+      function buildCircles(list, key, slot) {
+        var wrap = document.createElement("div");
+        wrap.className = "circles";
+        list.forEach(function (ch, idx) {
+          var span = document.createElement("span");
+          span.className = "mini-circle" + (ch === "休" ? " red" : "");
+          span.textContent = ch;
+          span.title = "タップで削除";
+          span.onclick = function (e) {
+            e.stopPropagation();
+            var data = getDayData(key);
+            var arr = slot === "night" ? data.nightCircles : data.dayCircles;
+            arr.splice(idx, 1);
+            saveState();
+            renderAll();
+          };
+          wrap.appendChild(span);
+        });
+        return wrap;
+      }
 
-        dbRef.on("value", (snap) => {
-          const val = snap.val();
-          if (!val || !val.days) return;
-          isRemoteApplying = true;
-          state.days = {};
-          Object.keys(val.days).forEach((k
+      function renderCalendar() {
+        var label = document.getElementById("monthLabel");
+        if (label) label.textContent = year + "年" + (month + 1) + "月";
+        var grid = document.getElementById("calGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        var firstDow = new Date(year, month, 1).getDay();
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        for (var i = 0; i < firstDow; i++) {
+          var empty = document.createElement("div");
+          empty.className = "cell empty";
+          grid.appendChild(empty);
+        }
+
+        for (var day = 1; day <= daysInMonth; day++) {
+          var key = formatKey(year, month, day);
+          var dow = new Date(year, month, day).getDay();
+          var data = normalizeDay(state.days[key]);
+
+          var cell = document.createElement("div");
+          cell.className = "cell" + (key === selectedKey ? " selected" : "");
+
+          var top = document.createElement("div");
+          top.className = "cell-top";
+          var num = document.createElement("span");
+          num.className = "day-num" + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
+          num.textContent = String(day);
+          top.appendChild(num);
+
+          if (data.ke) {
+            var ke = document.createElement("span");
+            ke.className = "ke-badge";
+            ke.textContent = "ケ";
+            top.appendChild(ke);
+          }
+          cell.appendChild(top);
+
+          var split = document.createElement("div");
+          split.className = "slots-split";
+
+          var daySlot = document.createElement("div");
+          daySlot.className = "shift-slot shift-day" + (key === selectedKey && selectedSlot === "day" ? " is-selected-slot" : "");
+          daySlot.setAttribute("data-label", "昼");
+          daySlot.appendChild(buildCircles(data.dayCircles, key, "day"));
+          if (data.dayNotes.length) {
+            var n1 = document.createElement("div");
+            n1.className = "cell-note";
+            n1.textContent = data.dayNotes.join(" ");
+            daySlot.appendChild(n1);
+          }
+          daySlot.onclick = (function (k) {
+            return function (e) {
+              e.stopPropagation();
+              var same = selectedKey === k && selectedSlot === "day";
+              selectedKey = k;
+              selectedSlot = "day";
+              if (same) applyTool(k, "day", activeTool);
+              setSlot("day");
+            };
+          })(key);
+
+          var nightSlot = document.createElement("div");
+          nightSlot.className = "shift-slot shift-ni

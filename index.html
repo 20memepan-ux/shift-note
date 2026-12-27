@@ -670,4 +670,163 @@
           })(key);
 
           var nightSlot = document.createElement("div");
-          nightSlot.className = "shift-slot shift-ni
+          nightSlot.className = "shift-slot shift-night" + (key === selectedKey && selectedSlot === "night" ? " is-selected-slot" : "");
+          nightSlot.setAttribute("data-label", "夜");
+          nightSlot.appendChild(buildCircles(data.nightCircles, key, "night"));
+          if (data.notes.length) {
+            var n2 = document.createElement("div");
+            n2.className = "cell-note";
+            n2.textContent = data.notes.join(" ");
+            nightSlot.appendChild(n2);
+          }
+          nightSlot.onclick = (function (k) {
+            return function (e) {
+              e.stopPropagation();
+              var same = selectedKey === k && selectedSlot === "night";
+              selectedKey = k;
+              selectedSlot = "night";
+              if (same) applyTool(k, "night", activeTool);
+              setSlot("night");
+            };
+          })(key);
+
+          split.appendChild(daySlot);
+          split.appendChild(nightSlot);
+          cell.appendChild(split);
+          grid.appendChild(cell);
+        }
+      }
+
+      function renderDock() {
+        var data = normalizeDay(state.days[selectedKey]);
+        var lbl = document.getElementById("selectedLabel");
+        var sum = document.getElementById("selectedSummary");
+        if (lbl) lbl.textContent = "選択中: " + selectedKey + "（" + (selectedSlot === "night" ? "夜" : "昼") + "）";
+        if (sum) {
+          var dayText = "昼:" + (data.dayCircles.join("・") || "-") + (data.dayNotes.length ? " [" + data.dayNotes.join(" ") + "]" : "");
+          var nightText = "夜:" + (data.nightCircles.join("・") || "-") + (data.notes.length ? " [" + data.notes.join(" ") + "]" : "");
+          sum.textContent = (data.ke ? "[ケ] " : "") + dayText + " / " + nightText;
+        }
+      }
+
+      function renderAll() {
+        renderPresets();
+        renderTags();
+        renderCalendar();
+        renderDock();
+      }
+
+      document.getElementById("slotDayBtn").onclick = function () { setSlot("day"); };
+      document.getElementById("slotNightBtn").onclick = function () { setSlot("night"); };
+
+      document.getElementById("addPresetBtn").onclick = function () {
+        var input = document.getElementById("presetInput");
+        var val = input.value.trim();
+        if (!val) return;
+        if (presets.indexOf(val) === -1) {
+          presets.push(val);
+          savePresets();
+        }
+        presetDeleteMode = false;
+        var delBtn = document.getElementById("togglePresetDelBtn");
+        delBtn.textContent = "削除モード: OFF";
+        delBtn.classList.remove("active");
+        activeTool = { type: "circle", value: val };
+        input.value = "";
+        renderAll();
+      };
+
+      document.getElementById("togglePresetDelBtn").onclick = function (e) {
+        presetDeleteMode = !presetDeleteMode;
+        e.target.textContent = "削除モード: " + (presetDeleteMode ? "ON" : "OFF");
+        e.target.classList.toggle("active", presetDeleteMode);
+        renderPresets();
+      };
+
+      document.getElementById("prevMonth").onclick = function () {
+        month -= 1;
+        if (month < 0) { month = 11; year -= 1; }
+        selectedKey = formatKey(year, month, 1);
+        renderAll();
+      };
+
+      document.getElementById("nextMonth").onclick = function () {
+        month += 1;
+        if (month > 11) { month = 0; year += 1; }
+        selectedKey = formatKey(year, month, 1);
+        renderAll();
+      };
+
+      document.getElementById("addCircleBtn").onclick = function () {
+        var val = document.getElementById("customInput").value.trim();
+        if (!val) return;
+        applyTool(selectedKey, selectedSlot, { type: "circle", value: val });
+        renderAll();
+      };
+
+      document.getElementById("addNoteBtn").onclick = function () {
+        var val = document.getElementById("customInput").value.trim();
+        if (!val) return;
+        applyTool(selectedKey, selectedSlot, { type: "note", value: val });
+        renderAll();
+      };
+
+      document.getElementById("toggleKeBtn").onclick = function () {
+        applyTool(selectedKey, selectedSlot, { type: "ke", value: "" });
+        renderAll();
+      };
+
+      document.getElementById("add10Btn").onclick = function () {
+        applyTool(selectedKey, selectedSlot, { type: "note", value: "10" });
+        renderAll();
+      };
+
+      document.getElementById("addRestBtn").onclick = function () {
+        applyTool(selectedKey, selectedSlot, { type: "circle", value: "休" });
+        renderAll();
+      };
+
+      document.getElementById("clearDayBtn").onclick = function () {
+        state.days[selectedKey] = normalizeDay({});
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("copyLineBtn").onclick = function () {
+        var prefix = year + "-" + String(month + 1).padStart(2, "0") + "-";
+        var lines = Object.keys(state.days)
+          .filter(function (k) { return k.indexOf(prefix) === 0; })
+          .sort()
+          .map(function (k) {
+            var d = normalizeDay(state.days[k]);
+            var hasAny = d.ke || d.dayCircles.length || d.nightCircles.length || d.dayNotes.length || d.notes.length;
+            if (!hasAny) return null;
+            return k + " " + (d.ke ? "[ケ]" : "") + " 昼:" + (d.dayCircles.join("・") || "-") + " 夜:" + (d.nightCircles.join("・") || "-");
+          })
+          .filter(Boolean);
+        var text = lines.join("\n") || (year + "年" + (month + 1) + "月の入力なし");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            alert("LINE用テキストをコピーしました");
+          }).catch(function () {
+            prompt("以下をコピーしてください", text);
+          });
+        } else {
+          prompt("以下をコピーしてください", text);
+        }
+      };
+
+      document.getElementById("applyRoomBtn").onclick = function () {
+        roomName = document.getElementById("roomInput").value.trim() || "default-room";
+        safeSet("shift_note_room", roomName);
+        location.reload();
+      };
+
+      loadPresets();
+      loadLocal();
+      renderAll();
+      initFirebase();
+    })();
+  </script>
+</body>
+</html>

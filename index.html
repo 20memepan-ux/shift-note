@@ -7,18 +7,35 @@
   <style>
     :root{--bg:#f3ede0;--card:#fcfaf4;--ink:#222722;--g:#355f45;--gs:#e3ece5;--gold:#d89b2b;--red:#bf432b;--line:#cfc5b0}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
-    header,main{max-width:920px;margin:0 auto}header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:2px solid var(--g);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
-    main{padding:10px 8px 60px}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+    header,main{max-width:980px;margin:0 auto}
+    header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:2px solid var(--g);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+    main{padding:10px 8px 72px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
     .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
-    button,input{font:inherit;color:var(--ink)}.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px;font-weight:700}
-    .btn.on,.btn-g{background:var(--g);color:#fff;border-color:var(--g)}.pre{width:34px;height:34px;border-radius:50%}
-    .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.dow{text-align:center;font-size:12px;font-weight:800;padding:4px;background:var(--gs);border-radius:6px}
-    .cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;min-height:112px;display:flex;flex-direction:column;gap:2px}
-    .cell.sel{border:2px solid var(--g)}.head{display:flex;justify-content:space-between;font-size:11px;font-weight:800}
-    .ke{background:var(--red);color:#fff;padding:0 3px;border-radius:3px;font-size:9px}
-    .slot{flex:1;border-radius:5px;padding:2px;cursor:pointer;min-height:42px}.day{background:#f8efe0}.night{background:#e8edf2}.slot.act{outline:2px solid var(--gold)}
-    .slabel{display:flex;justify-content:space-between;font-size:9px;font-weight:800}.pill{background:var(--gold);color:#1f241f;padding:0 3px;border-radius:4px}
-    .chips{display:flex;flex-wrap:wrap;gap:2px;align-items:center}.chip{width:19px;height:19px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:9px;font-weight:800}
+    button,input{font:inherit;color:var(--ink)}
+    .btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap}
+    .btn.on,.btn-g{background:var(--g);color:#fff;border-color:var(--g)}
+    .pre{width:34px;height:34px;border-radius:50%}
+    .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+    .dow{text-align:center;font-size:12px;font-weight:800;padding:4px;background:var(--gs);border-radius:6px}
+    .cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;min-height:118px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+    .cell.sel{border:2px solid var(--g)}
+    .head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;gap:2px}
+    .ke{background:var(--red);color:#fff;padding:0 4px;border-radius:3px;font-size:9px;white-space:nowrap;flex-shrink:0}
+    .slot{flex:1;border-radius:6px;padding:3px;cursor:pointer;min-height:46px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+    .day{background:#f8efe0}.night{background:#e8edf2}.slot.act{outline:2px solid var(--gold)}
+    .slabel{display:flex;justify-content:space-between;align-items:center;gap:2px;font-size:9px;font-weight:800}
+    .pill{background:var(--gold);color:#1f241f;padding:1px 4px;border-radius:4px;font-size:9px;white-space:nowrap;flex-shrink:0}
+    .chips{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+    .chip-wrap{display:inline-flex;align-items:center;gap:2px;max-width:100%}
+    .chip{width:20px;height:20px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:9px;font-weight:800;flex-shrink:0}
+    .view-week .grid{gap:6px}
+    .view-week .cell{min-height:240px;padding:6px}
+    .view-week .head{font-size:14px}
+    .view-week .slot{padding:6px;gap:5px}
+    .view-week .slabel{font-size:11px}
+    .view-week .chip{width:28px;height:28px;font-size:13px}
+    .view-week .pill{font-size:10px;padding:1px 6px}
     .dock{position:sticky;bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:10px}
   </style>
 </head>
@@ -26,16 +43,17 @@
   <header>
     <div><strong>やまぶきシフト</strong> <span id="sync" style="font-size:11px;color:var(--g)">ローカル</span></div>
     <div class="row" style="margin:0">
+      <button class="btn on" id="vMonth">1ヶ月</button><button class="btn" id="vWeek">1週間</button>
       <button class="btn" id="prev">&lt;</button><strong id="mlabel"></strong><button class="btn" id="next">&gt;</button>
       <button class="btn" id="share">リンク</button><button class="btn" id="exp">書出</button>
       <label class="btn">読込<input type="file" id="imp" accept="application/json" hidden /></label>
     </div>
   </header>
-  <main>
+  <main id="main">
     <section class="panel">
       <div class="row" id="presets"></div>
       <div class="row">
-        <button class="btn tag" data-t="ケ">ケ</button><button class="btn tag" data-t="10">10</button><button class="btn tag" data-t="昼のみ">昼のみ(夜)</button>
+        <button class="btn tag" data-t="ケ">ケ</button><button class="btn tag" data-t="10">10</button><button class="btn tag" data-t="昼のみ">昼のみ</button>
         <input id="custom" placeholder="丸文字" maxlength="4" style="width:86px;padding:5px;border:1px solid var(--line);border-radius:8px" />
         <button class="btn btn-g" id="add">追加</button>
         <input id="room" style="width:105px;padding:5px;border:1px solid var(--line);border-radius:8px" /><button class="btn" id="sw">切替</button>
@@ -56,8 +74,10 @@
     const PRE = ["あ","ゆ","き","ま","り","大","ち","と"], p = new URLSearchParams(location.search);
     const room = p.get("room") || "yamabuki-main", ro = p.get("mode") === "view";
     const sb = URL_SB && KEY_SB ? createClient(URL_SB, KEY_SB) : null;
-    let y = 2027, m = 0, sDate = "2027-01-01", sSlot = "day", pre = "き", tag = "", state = {};
-    const pad = n => String(n).padStart(2, "0"), keyOf = d => `${y}-${pad(m+1)}-${pad(d)}`, lKey = () => `yb_${room}`;
+    let y = 2027, m = 0, view = "month", weekStart = new Date(2027, 0, 1);
+    let sDate = "2027-01-01", sSlot = "day", pre = "き", tag = "", state = {};
+    const pad = n => String(n).padStart(2, "0"), lKey = () => `yb_${room}`;
+    const fmtDate = dt => `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
     const dayObj = k => (state[k] ??= { ke:false, day:{c:[]}, night:{c:[],h:false} });
 
     async function load() {
@@ -77,21 +97,37 @@
         : await sb.from("shifts").delete().eq("room_id", room).eq("date_key", k);
     }
     function render() {
-      document.getElementById("mlabel").textContent = `${y}年${m+1}月`;
+      const main = document.getElementById("main");
+      main.classList.toggle("view-week", view === "week");
+      document.getElementById("vMonth").classList.toggle("on", view === "month");
+      document.getElementById("vWeek").classList.toggle("on", view === "week");
       document.getElementById("dows").innerHTML = ["日","月","火","水","木","金","土"].map(d=>`<div class="dow">${d}</div>`).join("");
       const cal = document.getElementById("cal"); cal.innerHTML = "";
-      const first = new Date(y, m, 1).getDay(), last = new Date(y, m+1, 0).getDate();
-      for (let i=0;i<first;i++) cal.insertAdjacentHTML("beforeend","<div></div>");
-      for (let d=1;d<=last;d++) {
-        const k = keyOf(d), obj = dayObj(k), el = document.createElement("div");
+
+      const dates = [];
+      if (view === "month") {
+        document.getElementById("mlabel").textContent = `${y}年${m+1}月`;
+        const first = new Date(y, m, 1).getDay(), last = new Date(y, m+1, 0).getDate();
+        for (let i=0;i<first;i++) cal.insertAdjacentHTML("beforeend","<div></div>");
+        for (let d=1;d<=last;d++) dates.push(new Date(y, m, d));
+      } else {
+        const end = new Date(weekStart); end.setDate(end.getDate() + 6);
+        document.getElementById("mlabel").textContent = `${weekStart.getMonth()+1}/${weekStart.getDate()}〜${end.getMonth()+1}/${end.getDate()}`;
+        for (let i=0;i<7;i++){ const dt = new Date(weekStart); dt.setDate(dt.getDate()+i); dates.push(dt); }
+      }
+
+      for (const dt of dates) {
+        const k = fmtDate(dt), obj = dayObj(k), el = document.createElement("div");
         el.className = `cell ${sDate===k?"sel":""}`;
         const slot = (sn, lbl) => {
-          const s = obj[sn], ten = s.c.some(x=>x.t10), h = sn==="night" && s.h;
+          const s = obj[sn], h = sn==="night" && s.h;
+          const hBadge = h ? `<span class="pill">${view==="week"?"昼のみ":"昼"}</span>` : "";
           return `<div class="slot ${sn} ${sDate===k&&sSlot===sn?"act":""}" data-k="${k}" data-s="${sn}">
-            <div class="slabel"><span>${lbl}</span><span>${h?`<span class="pill">昼のみ</span>`:""}${ten?`<span class="pill">10</span>`:""}</span></div>
-            <div class="chips">${s.c.map(x=>`<span class="chip">${x.text}</span>${x.t10?`<span class="pill">10</span>`:""}`).join("")}</div></div>`;
+            <div class="slabel"><span>${lbl}</span>${hBadge}</div>
+            <div class="chips">${s.c.map(x=>`<span class="chip-wrap"><span class="chip">${x.text}</span>${x.t10?`<span class="pill">10</span>`:""}</span>`).join("")}</div></div>`;
         };
-        el.innerHTML = `<div class="head"><span>${d}</span>${obj.ke?`<span class="ke">ケ</span>`:""}</div>${slot("day","昼")}${slot("night","夜")}`;
+        const label = view === "week" ? `${dt.getMonth()+1}/${dt.getDate()}` : String(dt.getDate());
+        el.innerHTML = `<div class="head"><span>${label}</span>${obj.ke?`<span class="ke">ケ</span>`:""}</div>${slot("day","昼")}${slot("night","夜")}`;
         el.querySelectorAll(".slot").forEach(x => x.onclick = async () => {
           const again = sDate===x.dataset.k && sSlot===x.dataset.s; sDate=x.dataset.k; sSlot=x.dataset.s;
           if (again && !ro) { const list = dayObj(sDate)[sSlot].c, i = list.findIndex(v=>v.text===pre&&!v.t10); i>=0?list.splice(i,1):list.push({text:pre,t10:tag==="10"}); await save(sDate); }
@@ -118,15 +154,26 @@
     document.getElementById("clr").onclick = async () => { if (!ro){ delete state[sDate]; await save(sDate); render(); } };
     document.getElementById("line").onclick = async () => {
       const last = new Date(y,m+1,0).getDate(), lines=[`【やまぶき ${y}/${m+1} (${room})】`];
-      for (let d=1;d<=last;d++){ const k=keyOf(d), o=state[k]; if(!o)continue;
+      for (let d=1;d<=last;d++){ const k=`${y}-${pad(m+1)}-${pad(d)}`, o=state[k]; if(!o)continue;
         const f=s=>(s?.c||[]).map(x=>x.text+(x.t10?"(10)":"")).join("");
         const n=[o.night?.h?"昼のみ":"",f(o.night)].filter(Boolean).join(" ");
         if(o.ke||f(o.day)||n) lines.push(`${d}日${o.ke?"[ケ]":""}: 昼[${f(o.day)||"-"}] 夜[${n||"-"}]`);
       }
       await navigator.clipboard.writeText(lines.join("\n")); alert("コピーしました");
     };
-    document.getElementById("prev").onclick=()=>{m--;if(m<0){m=11;y--}render()};
-    document.getElementById("next").onclick=()=>{m++;if(m>11){m=0;y++}render()};
+    document.getElementById("vMonth").onclick = () => { view="month"; render(); };
+    document.getElementById("vWeek").onclick = () => {
+      view="week"; const [yy,mm,dd]=sDate.split("-").map(Number), dt=new Date(yy,mm-1,dd);
+      dt.setDate(dt.getDate()-dt.getDay()); weekStart=dt; render();
+    };
+    document.getElementById("prev").onclick = () => {
+      if (view==="month"){ m--; if(m<0){m=11;y--} } else { weekStart.setDate(weekStart.getDate()-7); y=weekStart.getFullYear(); m=weekStart.getMonth(); }
+      render();
+    };
+    document.getElementById("next").onclick = () => {
+      if (view==="month"){ m++; if(m>11){m=0;y++} } else { weekStart.setDate(weekStart.getDate()+7); y=weekStart.getFullYear(); m=weekStart.getMonth(); }
+      render();
+    };
     document.getElementById("room").value=room;
     document.getElementById("sw").onclick=()=>{const u=new URL(location.href);u.searchParams.set("room",document.getElementById("room").value.trim()||"yamabuki-main");location.href=u};
     document.getElementById("share").onclick=async()=>{const u=new URL(location.href);u.searchParams.set("room",room);await navigator.clipboard.writeText(u);alert("リンクをコピーしました")};
@@ -137,3 +184,4 @@
   </script>
 </body>
 </html>
+

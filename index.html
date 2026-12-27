@@ -57,7 +57,6 @@ h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(32px,7vw
 .day-tags{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 5px}
 .day-tag{font-size:11px;font-weight:750;padding:3px 7px;border-radius:999px;background:#f0dcd6;color:#86534f;max-width:100%;overflow-wrap:anywhere}
 .day-tag.custom{background:#eee7dc;color:#6b594e}
-.day-tag.ten-tag{background:#f4e4c9;color:#795d34}
 .shift-block{border-radius:10px;padding:4px 4px 5px;margin-top:4px;min-height:27px}
 .shift-block.day{background:#f3e2dd}.shift-block.night{background:#e9ece3}
 .shift-heading{font-size:10px;font-weight:750;text-align:center;color:#72574f;margin-bottom:3px}
@@ -230,7 +229,7 @@ dialog::backdrop{background:#30241f77}
         const key = `${viewYear}-${String(viewMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
         const d = getDay(key), isSelected = key===selectedDate;
         const dateClass = col===0?"sun":col===6?"sat":"";
-        const tags = [...(d.tags||[]).filter(t=>t!=="10").map(t=>({t,cls:""})),...(d.customTags||[]).map(t=>({t,cls:"custom"}))];
+        const tags = [...(d.tags||[]).filter(t=>t!=="10").map(t=>({t,cls:""})),...(d.customTags||[]).filter(t=>t!=="10").map(t=>({t,cls:"custom"}))];
         let tagHtml = tags.length ? `<div class="day-tags">${tags.map(x=>`<span class="day-tag ${x.cls}">${esc(x.t)}</span>`).join("")}</div>` : "";
         const people = (list) => `<div class="badges">${(list||[]).map(n=>`<span class="person-wrap" title="${esc(n)}"><span class="person">${esc(n)}</span>${(d.tenStaff||[]).includes(n)?'<span class="ten-badge">10</span>':""}</span>`).join("")}</div>`;
         let shifts = "";
@@ -294,7 +293,7 @@ dialog::backdrop{background:#30241f77}
     buildChecks("dayStaffChecks",d.day||[]);
     buildChecks("nightStaffChecks",d.night||[]);
     $("saveDayBtn").onclick = () => {
-      d.customTags = $("customTagsInput").value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
+      d.customTags = $("customTagsInput").value.split(/[、,，]/).map(x=>x.trim()).filter(x=>x && x!=="10");
       d.tenStaff = [...$("tenStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
       d.day = [...$("dayStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
       d.night = [...$("nightStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);

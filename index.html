@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f1e9">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>シフト表</title>
 <style>
 :root{
@@ -52,7 +54,7 @@ h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(32px,7vw
 .calendar td:last-child{border-right:0}
 .calendar td.selected{outline:2px solid #a86d68;outline-offset:-3px;background:#fff9f4}
 .calendar td.holiday-cell{background:#f4e4c9}
-.date-num{font-weight:750;font-size:15px;margin:0 0 4px 2px}
+.date-line{display:flex;align-items:center;justify-content:flex-start;margin:0 2px 4px}.date-num{font-weight:750;font-size:15px;margin:0}
 .date-num.sun{color:#a75d59}.date-num.sat{color:#718064}
 .day-tags{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 5px}
 .day-tag{font-size:11px;font-weight:750;padding:3px 7px;border-radius:999px;background:#f0dcd6;color:#86534f;max-width:100%;overflow-wrap:anywhere}
@@ -63,14 +65,20 @@ h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(32px,7vw
 .shift-heading.night{color:#65715c}
 .badges{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .person-wrap{position:relative;display:inline-flex;width:23px;height:23px;min-width:23px;align-items:center;justify-content:center;margin:1px 2px 3px 0}
-.person{width:23px;height:23px;min-width:23px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(115,86,69,.35);background:#fffaf4;color:#654b42;font-size:11px;font-weight:750}
-.ten-badge{position:absolute;top:-5px;right:-7px;z-index:1;min-width:17px;height:13px;padding:0 3px;border:1.5px solid #fffdf8;border-radius:999px;background:#a86d68;color:#fff;font-size:8px;line-height:10px;font-weight:800;text-align:center;white-space:nowrap;box-shadow:0 1px 2px rgba(60,40,30,.12)}
+.person{width:23px;height:23px;min-width:23px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(115,86,69,.35);background:#fffaf4;color:#654b42;font-size:11px;font-weight:750;padding:0}
+.time-badge{position:absolute;top:-6px;right:-14px;z-index:1;min-width:30px;height:14px;padding:0 3px;border:1.5px solid #fffdf8;border-radius:999px;background:#a86d68;color:#fff;font-size:8px;line-height:11px;font-weight:800;text-align:center;white-space:nowrap;box-shadow:0 1px 2px rgba(60,40,30,.12)}
+.person-wrap.has-time{margin-right:12px}
+.person-memo-dot{position:absolute;width:6px;height:6px;border-radius:50%;background:#a86d68;border:1px solid #fffdf8;right:-3px;bottom:-2px;z-index:2;box-shadow:0 0 0 1px #a86d68}
+.person-wrap .person{cursor:pointer}
+.person-wrap .person:focus-visible{outline:2px solid #8c514d;outline-offset:2px}
 .empty-x{font-size:14px;font-weight:800;color:#8b8170;text-align:center}
 .legend-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
 .legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fffaf3;border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:13px;font-weight:650}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
 .primary{border:0;background:#8c514d;color:white;border-radius:999px;padding:12px 20px;font-weight:700}
 .hint{font-size:12px;color:var(--muted);margin:9px 2px 0;line-height:1.6}
+.memo-area{width:100%;min-height:110px;resize:vertical;border:1px solid #d9c8b9;border-radius:11px;background:#fffdf8;padding:11px;color:var(--ink);font:inherit}
+.export-btn{border:1px solid #c9aa96;background:#fffaf3;color:#795b50;border-radius:999px;padding:10px 15px;font-weight:700}
 dialog{border:1px solid var(--line);border-radius:20px;padding:0;width:min(94vw,480px);max-height:88vh;background:var(--paper);color:var(--ink);box-shadow:0 18px 60px #3e2d2440}
 dialog::backdrop{background:#30241f77}
 .modal-head{padding:17px 18px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
@@ -100,7 +108,7 @@ dialog::backdrop{background:#30241f77}
 @media(max-width:600px){
  .app{padding:8px 9px 24px}.panel{padding:11px;border-radius:17px}
  .actions{gap:6px}.action{min-height:68px;border-radius:14px}.action strong{font-size:24px}
- .calendar td{height:116px;padding:4px 3px}.person,.person-wrap{width:21px;height:21px;min-width:21px;font-size:10px}.ten-badge{top:-5px;right:-7px}
+ .calendar td{height:116px;padding:4px 3px}.person,.person-wrap{width:21px;height:21px;min-width:21px;font-size:10px}.time-badge{top:-6px;right:-14px}
  .monthbar{gap:10px}.month-label{min-width:160px}
 }
 </style>
@@ -147,7 +155,7 @@ dialog::backdrop{background:#30241f77}
       <span><i class="dot" style="background:#a4ad96"></i>夜</span>
       <span><i class="dot" style="background:#e8c58e"></i>休日</span>
     </div>
-    <button class="primary" id="editSelectedBtn">✎ 選択日を編集</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="export-btn" id="exportImageBtn">▧ 画像で保存</button><button class="primary" id="editSelectedBtn">✎ 選択日を編集</button></div>
   </div>
   <p class="hint" id="saveStatus">この端末のブラウザに自動保存されます。</p>
 </div>
@@ -158,15 +166,24 @@ dialog::backdrop{background:#30241f77}
     <div class="field"><label>日付の上部に表示するタグ（ケなど）</label><div class="choice-row" id="tagChoices"></div></div>
     <div class="field"><label for="customTagsInput">自由入力（複数ある場合は「、」で区切る）</label><input id="customTagsInput" placeholder="例：早番、会議"></div>
     <div class="field"><label>休日</label><div class="choice-row"><button class="choice" id="holidayToggle">休日にする／解除</button></div></div>
-    <div class="field"><label>昼のスタッフ（10時出勤の人は右側にチェック）</label><div id="dayStaffChecks"></div></div>
-    <div class="field"><label>夜のスタッフ</label><div class="staff-checks" id="nightStaffChecks"></div></div>
+    <div class="field"><label>昼のスタッフ</label><div id="dayStaffChecks"></div></div>
+    <div class="field"><label>夜のスタッフ</label><div id="nightStaffChecks"></div></div>
     <div class="field"><label>昼のみ（夜の欄に × を表示）</label><div class="choice-row"><button class="choice" id="dayOnlyToggle">昼のみを切り替え</button></div></div>
     <div class="modal-actions">
       <button class="danger" id="clearDayBtn">この日の入力を削除</button>
-      
       <button class="secondary" data-close="dayDialog">キャンセル</button>
       <button class="primary" id="saveDayBtn">保存する</button>
     </div>
+  </div>
+</dialog>
+
+<dialog id="personDialog">
+  <div class="modal-head"><h2 id="personDialogTitle">スタッフの設定</h2><button class="close" data-close="personDialog">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label for="personTimeInput">出勤時間（任意）</label><input id="personTimeInput" type="time" step="60"></div>
+    <div class="field"><label for="personMemoInput">個人メモ</label><textarea id="personMemoInput" class="memo-area" placeholder="この日の担当や伝達事項など"></textarea></div>
+    <p class="hint">時間とメモは、この日・このスタッフ・昼夜の組み合わせで保存されます。</p>
+    <div class="modal-actions"><button class="secondary" data-close="personDialog">キャンセル</button><button class="primary" id="savePersonBtn">保存する</button></div>
   </div>
 </dialog>
 
@@ -197,11 +214,20 @@ dialog::backdrop{background:#30241f77}
   let selectedDate = dateKey(today);
   let selectedStaff = null;
   const $ = id => document.getElementById(id);
-  const dayDialog = $("dayDialog"), staffDialog = $("staffDialog");
+  const dayDialog = $("dayDialog"), staffDialog = $("staffDialog"), personDialog = $("personDialog");
+  let personContext = null;
 
   function dateKey(date){ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`; }
-  function emptyDay(){ return {tags:[],customTags:[],holiday:false,day:[],night:[],dayOnly:false}; }
-  function getDay(key){ const d = data.days[key] || emptyDay(); if(!Array.isArray(d.tenStaff)) d.tenStaff=[]; return d; }
+  function emptyDay(){ return {tags:[],customTags:[],holiday:false,day:[],night:[],dayOnly:false,times:{},memos:{}}; }
+  function getDay(key){
+    const d = data.days[key] || emptyDay();
+    if(!d.times || typeof d.times !== "object") d.times = {};
+    if(!d.memos || typeof d.memos !== "object") d.memos = {};
+    // 以前の「10時出勤」設定があれば、10:00として引き継ぐ
+    if(Array.isArray(d.tenStaff)) d.tenStaff.forEach(name=>{ if(!d.times[`day:${name}`]) d.times[`day:${name}`]="10:00"; });
+    delete d.tenStaff;
+    return d;
+  }
   function save(){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     $("saveStatus").textContent = "✓ 自動保存済み（この端末のブラウザ内）";
@@ -233,23 +259,26 @@ dialog::backdrop{background:#30241f77}
         const key = `${viewYear}-${String(viewMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
         const d = getDay(key), isSelected = key===selectedDate;
         const dateClass = col===0?"sun":col===6?"sat":"";
-        const tags = [...(d.tags||[]).filter(t=>t!=="10").map(t=>({t,cls:""})),...(d.customTags||[]).filter(t=>t!=="10").map(t=>({t,cls:"custom"}))];
+        const tags = [...(d.tags||[]).map(t=>({t,cls:""})),...(d.customTags||[]).map(t=>({t,cls:"custom"}))];
         let tagHtml = tags.length ? `<div class="day-tags">${tags.map(x=>`<span class="day-tag ${x.cls}">${esc(x.t)}</span>`).join("")}</div>` : "";
-        const dayPeople = (list) => `<div class="badges">${(list||[]).map(n=>`<span class="person-wrap" title="${esc(n)}"><span class="person">${esc(n)}</span>${(d.tenStaff||[]).includes(n)?'<span class="ten-badge">10</span>':""}</span>`).join("")}</div>`;
-        const nightPeople = (list) => `<div class="badges">${(list||[]).map(n=>`<span class="person-wrap" title="${esc(n)}"><span class="person">${esc(n)}</span></span>`).join("")}</div>`;
+        const people = (list, shift) => `<div class="badges">${(list||[]).map(n=>{
+          const time=d.times[`${shift}:${n}`]||"";
+          const memo=String(d.memos[`${shift}:${n}`]||"").trim();
+          return `<span class="person-wrap ${time?"has-time":""}" title="${esc(n)}"><button type="button" class="person" data-person="${esc(n)}" data-shift="${shift}" data-date="${key}" aria-label="${esc(n)}の${shift==="day"?"昼":"夜"}のメモと時間を開く">${esc(n)}</button>${time?`<span class="time-badge">${esc(time)}</span>`:""}${memo?'<span class="person-memo-dot" title="個人メモあり"></span>':""}</span>`;
+        }).join("")}</div>`;
         let shifts = "";
         if(d.dayOnly && (!d.day || !d.day.length)){
           shifts += `<div class="shift-block day"><div class="shift-heading">昼</div><div class="empty-x">×</div></div>`;
         } else if((d.day||[]).length){
-          shifts += `<div class="shift-block day"><div class="shift-heading">昼</div>${dayPeople(d.day)}</div>`;
+          shifts += `<div class="shift-block day"><div class="shift-heading">昼</div>${people(d.day,"day")}</div>`;
         }
         if(d.dayOnly){
           shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div><div class="empty-x">×</div></div>`;
         } else if((d.night||[]).length){
-          shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div>${nightPeople(d.night)}</div>`;
+          shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div>${people(d.night,"night")}</div>`;
         }
         html += `<td data-date="${key}" class="${(d.holiday?"holiday-cell ":"")+(isSelected?"selected":"")}">
-          <div class="date-num ${dateClass}">${day}</div>${tagHtml}
+          <div class="date-line"><div class="date-num ${dateClass}">${day}</div></div>${tagHtml}
           ${d.holiday && !shifts ? '<div class="shift-block" style="background:#f4e4c9;text-align:center;font-weight:750">休</div>' : ""}
           ${shifts}
         </td>`;
@@ -258,6 +287,12 @@ dialog::backdrop{background:#30241f77}
       html += "</tr>";
     }
     $("calendarBody").innerHTML = html;
+    $("calendarBody").querySelectorAll("button[data-person]").forEach(btn=>{
+      btn.addEventListener("click", event=>{
+        event.stopPropagation();
+        openPersonEditor(btn.dataset.date,btn.dataset.person,btn.dataset.shift);
+      });
+    });
     $("calendarBody").querySelectorAll("td[data-date]").forEach(td => {
       td.addEventListener("click", () => {
         selectedDate = td.dataset.date;
@@ -278,23 +313,6 @@ dialog::backdrop{background:#30241f77}
       `<label class="staff-check"><input type="checkbox" value="${esc(name)}" ${selected.includes(name)?"checked":""}>${esc(name)}</label>`
     ).join("");
   }
-  function buildDayChecks(daySelected, tenSelected){
-    $("dayStaffChecks").innerHTML = data.staff.map(name => {
-      const isDay = daySelected.includes(name);
-      const isTen = tenSelected.includes(name) && isDay;
-      return `<div class="day-staff-row">
-        <label class="day-staff-main"><input class="day-person-check" type="checkbox" value="${esc(name)}" ${isDay?"checked":""}>${esc(name)}</label>
-        <label class="ten-choice"><input class="ten-person-check" type="checkbox" value="${esc(name)}" ${isTen?"checked":""} ${isDay?"":"disabled"}>10時出勤</label>
-      </div>`;
-    }).join("");
-    $("dayStaffChecks").querySelectorAll(".day-person-check").forEach(chk => {
-      chk.addEventListener("change", () => {
-        const ten = chk.closest(".day-staff-row").querySelector(".ten-person-check");
-        ten.disabled = !chk.checked;
-        if(!chk.checked) ten.checked = false;
-      });
-    });
-  }
   function openDayEditor(){
     const d = JSON.parse(JSON.stringify(getDay(selectedDate)));
     $("dayDialogTitle").textContent = `${selectedDate.replaceAll("-","/")} の編集`;
@@ -311,12 +329,11 @@ dialog::backdrop{background:#30241f77}
     $("holidayToggle").onclick = () => { d.holiday=!d.holiday; $("holidayToggle").classList.toggle("selected",d.holiday); };
     $("dayOnlyToggle").classList.toggle("selected",!!d.dayOnly);
     $("dayOnlyToggle").onclick = () => { d.dayOnly=!d.dayOnly; $("dayOnlyToggle").classList.toggle("selected",d.dayOnly); };
-    buildDayChecks(d.day||[],d.tenStaff||[]);
+    buildChecks("dayStaffChecks",d.day||[]);
     buildChecks("nightStaffChecks",d.night||[]);
     $("saveDayBtn").onclick = () => {
-      d.customTags = $("customTagsInput").value.split(/[、,，]/).map(x=>x.trim()).filter(x=>x && x!=="10");
-      d.day = [...$("dayStaffChecks").querySelectorAll(".day-person-check:checked")].map(x=>x.value);
-      d.tenStaff = [...$("dayStaffChecks").querySelectorAll(".ten-person-check:checked")].map(x=>x.value).filter(name=>d.day.includes(name));
+      d.customTags = $("customTagsInput").value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
+      d.day = [...$("dayStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
       d.night = [...$("nightStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
       data.days[selectedDate] = d; save(); dayDialog.close(); renderCalendar();
     };
@@ -325,6 +342,24 @@ dialog::backdrop{background:#30241f77}
     };
     dayDialog.showModal();
   }
+  function openPersonEditor(date,name,shift){
+    const d=getDay(date);
+    personContext={date,name,shift};
+    $("personDialogTitle").textContent=`${date.replaceAll("-","/")} ${shift==="day"?"昼":"夜"}・${name}さん`;
+    $("personTimeInput").value=d.times[`${shift}:${name}`]||"";
+    $("personMemoInput").value=d.memos[`${shift}:${name}`]||"";
+    personDialog.showModal();
+  }
+  $("savePersonBtn").onclick=()=>{
+    if(!personContext)return;
+    const {date,name,shift}=personContext;
+    const d=getDay(date), key=`${shift}:${name}`;
+    const time=$("personTimeInput").value.trim();
+    const memo=$("personMemoInput").value.trim();
+    if(time) d.times[key]=time; else delete d.times[key];
+    if(memo) d.memos[key]=memo; else delete d.memos[key];
+    data.days[date]=d; save(); personDialog.close(); personContext=null; renderCalendar();
+  };
   function addTag(tag){
     if(!selectedDate){ alert("先にカレンダーの日付を選んでね。"); return; }
     const d = getDay(selectedDate);
@@ -350,7 +385,11 @@ dialog::backdrop{background:#30241f77}
       const name=b.dataset.remove;
       if(confirm(`「${name}」をスタッフ一覧から削除しますか？`)){
         data.staff=data.staff.filter(x=>x!==name);
-        Object.values(data.days).forEach(d=>{d.day=(d.day||[]).filter(x=>x!==name);d.night=(d.night||[]).filter(x=>x!==name);d.tenStaff=(d.tenStaff||[]).filter(x=>x!==name);});
+        Object.values(data.days).forEach(d=>{
+          d.day=(d.day||[]).filter(x=>x!==name); d.night=(d.night||[]).filter(x=>x!==name);
+          if(d.times){delete d.times[`day:${name}`];delete d.times[`night:${name}`];}
+          if(d.memos){delete d.memos[`day:${name}`];delete d.memos[`night:${name}`];}
+        });
         save();renderStaff();renderStaffManager();renderCalendar();
       }
     });
@@ -363,8 +402,48 @@ dialog::backdrop{background:#30241f77}
   };
   document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
   $("newStaffInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addStaffBtn").click();});
+
+  function exportMonthImage(){
+    const cols=7, cellW=220, cellH=250, left=36, top=112;
+    const first=new Date(viewYear,viewMonth,1).getDay();
+    const count=new Date(viewYear,viewMonth+1,0).getDate();
+    const rows=Math.ceil((first+count)/7);
+    const canvas=document.createElement("canvas");
+    canvas.width=left*2+cols*cellW; canvas.height=top+rows*cellH+36;
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#f5f1e9";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#86504d";ctx.textAlign="center";ctx.font="bold 42px 'Yu Mincho','Noto Sans JP',sans-serif";
+    ctx.fillText(`${viewYear}年 ${viewMonth+1}月 シフト表`,canvas.width/2,58);
+    ctx.fillStyle="#8a766c";ctx.font="16px sans-serif";ctx.fillText("みんなで使うシフトカレンダー",canvas.width/2,86);
+    const weekdays=["日","月","火","水","木","金","土"];
+    weekdays.forEach((w,i)=>{const x=left+i*cellW;ctx.fillStyle=i===0?"#f0dcd6":i===6?"#e7ebdf":"#f1e6dc";ctx.fillRect(x,top,cellW,38);ctx.fillStyle=i===0?"#a75d59":i===6?"#718064":"#51413b";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.fillText(w,x+cellW/2,top+25);});
+    function rounded(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();}
+    function wrapText(text,x,y,maxWidth,lineHeight,maxLines){let line="",lines=[];for(const ch of String(text)){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch;}else line=test;}if(line)lines.push(line);lines.slice(0,maxLines).forEach((ln,i)=>ctx.fillText(ln,x,y+i*lineHeight));return Math.min(lines.length,maxLines);}
+    for(let n=1;n<=count;n++){
+      const slot=first+n-1,row=Math.floor(slot/7),col=slot%7,x=left+col*cellW,y=top+38+row*cellH;
+      const key=`${viewYear}-${String(viewMonth+1).padStart(2,"0")}-${String(n).padStart(2,"0")}`;const d=getDay(key);
+      ctx.fillStyle=d.holiday?"#f4e4c9":"#fffdf8";ctx.fillRect(x,y,cellW,cellH);ctx.strokeStyle="#e7d9ca";ctx.lineWidth=1;ctx.strokeRect(x,y,cellW,cellH);
+      ctx.textAlign="left";ctx.fillStyle=col===0?"#a75d59":col===6?"#718064":"#51413b";ctx.font="bold 19px sans-serif";ctx.fillText(String(n),x+10,y+24);
+      let yy=y+43;
+      const tags=[...(d.tags||[]),...(d.customTags||[])];if(tags.length){ctx.font="bold 12px sans-serif";let xx=x+9;for(const tag of tags){const w=Math.min(110,ctx.measureText(tag).width+18);if(xx+w>x+cellW-8){yy+=22;xx=x+9;}rounded(xx,yy-13,w,19,9,"#f0dcd6");ctx.fillStyle="#86534f";ctx.textAlign="center";wrapText(tag,xx+w/2,yy, w-8,13,1);xx+=w+5;}yy+=14;}
+      function drawShift(label,list,shift,bg){if(!list.length)return;let rows=1,measureX=x+16;for(const name of list){const time=d.times?.[`${shift}:${name}`]||"";const badgeW=27+(time?40:0);if(measureX+badgeW>x+cellW-12){rows++;measureX=x+16;}measureX+=badgeW+8;}const blockH=25+rows*26;rounded(x+7,yy,cellW-14,blockH,9,bg);ctx.fillStyle=shift==="day"?"#72574f":"#65715c";ctx.font="bold 12px sans-serif";ctx.textAlign="left";ctx.fillText(label,x+14,yy+15);let bx=x+16,by=yy+34;for(const name of list){const time=d.times?.[`${shift}:${name}`]||"";const badgeW=27+(time?40:0);if(bx+badgeW>x+cellW-12){bx=x+16;by+=26;}ctx.beginPath();ctx.arc(bx+12,by-4,11,0,Math.PI*2);ctx.fillStyle="#fffaf4";ctx.fill();ctx.strokeStyle="#c9aa96";ctx.stroke();ctx.fillStyle="#654b42";ctx.textAlign="center";ctx.font="bold 11px sans-serif";ctx.fillText(String(name).slice(0,2),bx+12,by);if(time){ctx.fillStyle="#a86d68";ctx.font="bold 10px sans-serif";ctx.fillText(time,bx+42,by); }bx+=badgeW+8;}yy+=blockH+5;}
+      if(d.dayOnly&&!(d.day||[]).length){ctx.fillStyle="#f3e2dd";rounded(x+7,yy,cellW-14,35,8,"#f3e2dd");ctx.fillStyle="#72574f";ctx.font="bold 12px sans-serif";ctx.fillText("昼",x+15,yy+14);ctx.fillText("×",x+15,yy+29);yy+=40;}else drawShift("昼",d.day||[],"day","#f3e2dd");
+      if(d.dayOnly){rounded(x+7,yy,cellW-14,35,8,"#e9ece3");ctx.fillStyle="#65715c";ctx.font="bold 12px sans-serif";ctx.fillText("夜　×",x+15,yy+22);}else drawShift("夜",d.night||[],"night","#e9ece3");
+      if(d.holiday&&!((d.day||[]).length||(d.night||[]).length)&&!d.dayOnly){ctx.fillStyle="#785d35";ctx.font="bold 16px sans-serif";ctx.fillText("休",x+14,y+55);}
+    }
+    const filename=`シフト表_${viewYear}年${String(viewMonth+1).padStart(2,"0")}月.png`;
+    canvas.toBlob(blob=>{if(!blob){alert("画像を作成できませんでした。もう一度試してね。");return;}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);},"image/png");
+  }
+  $("exportImageBtn").onclick=exportMonthImage;
   renderStaff();renderCalendar();
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => console.error(error));
+  });
+}
 </script>
 </body>
 </html>

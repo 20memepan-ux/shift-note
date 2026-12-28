@@ -163,6 +163,7 @@ dialog::backdrop{background:#30241f77}
     <div class="field"><label>昼のみ（夜の欄に × を表示）</label><div class="choice-row"><button class="choice" id="dayOnlyToggle">昼のみを切り替え</button></div></div>
     <div class="modal-actions">
       <button class="danger" id="clearDayBtn">この日の入力を削除</button>
+      
       <button class="secondary" data-close="dayDialog">キャンセル</button>
       <button class="primary" id="saveDayBtn">保存する</button>
     </div>
@@ -234,17 +235,18 @@ dialog::backdrop{background:#30241f77}
         const dateClass = col===0?"sun":col===6?"sat":"";
         const tags = [...(d.tags||[]).filter(t=>t!=="10").map(t=>({t,cls:""})),...(d.customTags||[]).filter(t=>t!=="10").map(t=>({t,cls:"custom"}))];
         let tagHtml = tags.length ? `<div class="day-tags">${tags.map(x=>`<span class="day-tag ${x.cls}">${esc(x.t)}</span>`).join("")}</div>` : "";
-        const people = (list, isDay=false) => `<div class="badges">${(list||[]).map(n=>`<span class="person-wrap" title="${esc(n)}"><span class="person">${esc(n)}</span>${isDay && (d.tenStaff||[]).includes(n)?'<span class="ten-badge">10</span>':""}</span>`).join("")}</div>`;
+        const dayPeople = (list) => `<div class="badges">${(list||[]).map(n=>`<span class="person-wrap" title="${esc(n)}"><span class="person">${esc(n)}</span>${(d.tenStaff||[]).includes(n)?'<span class="ten-badge">10</span>':""}</span>`).join("")}</div>`;
+        const nightPeople = (list) => `<div class="badges">${(list||[]).map(n=>`<span class="person-wrap" title="${esc(n)}"><span class="person">${esc(n)}</span></span>`).join("")}</div>`;
         let shifts = "";
         if(d.dayOnly && (!d.day || !d.day.length)){
           shifts += `<div class="shift-block day"><div class="shift-heading">昼</div><div class="empty-x">×</div></div>`;
         } else if((d.day||[]).length){
-          shifts += `<div class="shift-block day"><div class="shift-heading">昼</div>${people(d.day,true)}</div>`;
+          shifts += `<div class="shift-block day"><div class="shift-heading">昼</div>${dayPeople(d.day)}</div>`;
         }
         if(d.dayOnly){
           shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div><div class="empty-x">×</div></div>`;
         } else if((d.night||[]).length){
-          shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div>${people(d.night)}</div>`;
+          shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div>${nightPeople(d.night)}</div>`;
         }
         html += `<td data-date="${key}" class="${(d.holiday?"holiday-cell ":"")+(isSelected?"selected":"")}">
           <div class="date-num ${dateClass}">${day}</div>${tagHtml}

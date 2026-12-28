@@ -25,7 +25,7 @@ h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(32px,7vw
 .panel{background:rgba(255,253,248,.8);border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0;box-shadow:var(--shadow)}
 .panel-title{font-family:"Yu Mincho",serif;font-weight:700;font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .panel-title:before{content:"✿";color:#b98278;font-size:17px}
-.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .action{border:0;border-radius:17px;padding:12px 4px;min-height:76px;font-weight:700;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .action strong{font-size:27px;line-height:1}
 .action small{font-size:12px}
@@ -86,6 +86,11 @@ dialog::backdrop{background:#30241f77}
 .staff-checks{display:flex;flex-wrap:wrap;gap:7px}
 .staff-check{border:1px solid #d9c8b9;background:#fffaf3;border-radius:999px;padding:7px 11px;color:var(--ink)}
 .staff-check input{accent-color:#8c514d;margin-right:5px}
+.day-staff-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #d9c8b9;background:#fffaf3;border-radius:13px;padding:8px 10px;margin:6px 0}
+.day-staff-main,.ten-choice{display:flex;align-items:center;gap:6px;font-size:14px}
+.day-staff-row input{accent-color:#8c514d}
+.ten-choice{color:#86534f;font-weight:700;white-space:nowrap}
+.ten-choice input{width:16px;height:16px}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .danger{border:1px solid #c98d86;color:#92544f;background:#fff8f6;border-radius:999px;padding:10px 14px}
 .secondary{border:1px solid #d9c8b9;color:#795b50;background:#fffaf3;border-radius:999px;padding:10px 14px}
@@ -111,7 +116,6 @@ dialog::backdrop{background:#30241f77}
     <div class="topline"><h2 class="panel-title">シフト入力</h2><button class="soft-btn" id="customTagBtn">＋ 自由入力</button></div>
     <div class="actions">
       <button class="action ke" data-action="ke"><strong>ケ</strong><small>ケ入力</small></button>
-      <button class="action ten" data-action="ten"><strong>10</strong><small>10時出勤</small></button>
       <button class="action holiday" data-action="holiday"><strong>休</strong><small>休日</small></button>
       <button class="action dayonly" data-action="dayonly"><strong>×</strong><small>昼のみ</small></button>
     </div>
@@ -151,11 +155,10 @@ dialog::backdrop{background:#30241f77}
 <dialog id="dayDialog">
   <div class="modal-head"><h2 id="dayDialogTitle">日付の編集</h2><button class="close" data-close="dayDialog">×</button></div>
   <div class="modal-body">
-    <div class="field"><label>日付の上部に表示するタグ（ケ・10など）</label><div class="choice-row" id="tagChoices"></div></div>
+    <div class="field"><label>日付の上部に表示するタグ（ケなど）</label><div class="choice-row" id="tagChoices"></div></div>
     <div class="field"><label for="customTagsInput">自由入力（複数ある場合は「、」で区切る）</label><input id="customTagsInput" placeholder="例：早番、会議"></div>
     <div class="field"><label>休日</label><div class="choice-row"><button class="choice" id="holidayToggle">休日にする／解除</button></div></div>
-    <div class="field"><label>10時出勤のスタッフ（個人別）</label><div class="staff-checks" id="tenStaffChecks"></div></div>
-    <div class="field"><label>昼のスタッフ</label><div class="staff-checks" id="dayStaffChecks"></div></div>
+    <div class="field"><label>昼のスタッフ（10時出勤の人は右側にチェック）</label><div id="dayStaffChecks"></div></div>
     <div class="field"><label>夜のスタッフ</label><div class="staff-checks" id="nightStaffChecks"></div></div>
     <div class="field"><label>昼のみ（夜の欄に × を表示）</label><div class="choice-row"><button class="choice" id="dayOnlyToggle">昼のみを切り替え</button></div></div>
     <div class="modal-actions">
@@ -231,12 +234,12 @@ dialog::backdrop{background:#30241f77}
         const dateClass = col===0?"sun":col===6?"sat":"";
         const tags = [...(d.tags||[]).filter(t=>t!=="10").map(t=>({t,cls:""})),...(d.customTags||[]).filter(t=>t!=="10").map(t=>({t,cls:"custom"}))];
         let tagHtml = tags.length ? `<div class="day-tags">${tags.map(x=>`<span class="day-tag ${x.cls}">${esc(x.t)}</span>`).join("")}</div>` : "";
-        const people = (list) => `<div class="badges">${(list||[]).map(n=>`<span class="person-wrap" title="${esc(n)}"><span class="person">${esc(n)}</span>${(d.tenStaff||[]).includes(n)?'<span class="ten-badge">10</span>':""}</span>`).join("")}</div>`;
+        const people = (list, isDay=false) => `<div class="badges">${(list||[]).map(n=>`<span class="person-wrap" title="${esc(n)}"><span class="person">${esc(n)}</span>${isDay && (d.tenStaff||[]).includes(n)?'<span class="ten-badge">10</span>':""}</span>`).join("")}</div>`;
         let shifts = "";
         if(d.dayOnly && (!d.day || !d.day.length)){
           shifts += `<div class="shift-block day"><div class="shift-heading">昼</div><div class="empty-x">×</div></div>`;
         } else if((d.day||[]).length){
-          shifts += `<div class="shift-block day"><div class="shift-heading">昼</div>${people(d.day)}</div>`;
+          shifts += `<div class="shift-block day"><div class="shift-heading">昼</div>${people(d.day,true)}</div>`;
         }
         if(d.dayOnly){
           shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div><div class="empty-x">×</div></div>`;
@@ -273,6 +276,23 @@ dialog::backdrop{background:#30241f77}
       `<label class="staff-check"><input type="checkbox" value="${esc(name)}" ${selected.includes(name)?"checked":""}>${esc(name)}</label>`
     ).join("");
   }
+  function buildDayChecks(daySelected, tenSelected){
+    $("dayStaffChecks").innerHTML = data.staff.map(name => {
+      const isDay = daySelected.includes(name);
+      const isTen = tenSelected.includes(name) && isDay;
+      return `<div class="day-staff-row">
+        <label class="day-staff-main"><input class="day-person-check" type="checkbox" value="${esc(name)}" ${isDay?"checked":""}>${esc(name)}</label>
+        <label class="ten-choice"><input class="ten-person-check" type="checkbox" value="${esc(name)}" ${isTen?"checked":""} ${isDay?"":"disabled"}>10時出勤</label>
+      </div>`;
+    }).join("");
+    $("dayStaffChecks").querySelectorAll(".day-person-check").forEach(chk => {
+      chk.addEventListener("change", () => {
+        const ten = chk.closest(".day-staff-row").querySelector(".ten-person-check");
+        ten.disabled = !chk.checked;
+        if(!chk.checked) ten.checked = false;
+      });
+    });
+  }
   function openDayEditor(){
     const d = JSON.parse(JSON.stringify(getDay(selectedDate)));
     $("dayDialogTitle").textContent = `${selectedDate.replaceAll("-","/")} の編集`;
@@ -289,13 +309,12 @@ dialog::backdrop{background:#30241f77}
     $("holidayToggle").onclick = () => { d.holiday=!d.holiday; $("holidayToggle").classList.toggle("selected",d.holiday); };
     $("dayOnlyToggle").classList.toggle("selected",!!d.dayOnly);
     $("dayOnlyToggle").onclick = () => { d.dayOnly=!d.dayOnly; $("dayOnlyToggle").classList.toggle("selected",d.dayOnly); };
-    buildChecks("tenStaffChecks",d.tenStaff||[]);
-    buildChecks("dayStaffChecks",d.day||[]);
+    buildDayChecks(d.day||[],d.tenStaff||[]);
     buildChecks("nightStaffChecks",d.night||[]);
     $("saveDayBtn").onclick = () => {
       d.customTags = $("customTagsInput").value.split(/[、,，]/).map(x=>x.trim()).filter(x=>x && x!=="10");
-      d.tenStaff = [...$("tenStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
-      d.day = [...$("dayStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
+      d.day = [...$("dayStaffChecks").querySelectorAll(".day-person-check:checked")].map(x=>x.value);
+      d.tenStaff = [...$("dayStaffChecks").querySelectorAll(".ten-person-check:checked")].map(x=>x.value).filter(name=>d.day.includes(name));
       d.night = [...$("nightStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
       data.days[selectedDate] = d; save(); dayDialog.close(); renderCalendar();
     };
@@ -312,7 +331,7 @@ dialog::backdrop{background:#30241f77}
     else d.tags = d.tags.includes(tag) ? d.tags.filter(x=>x!==tag) : [...d.tags,tag];
     data.days[selectedDate]=d; save(); renderCalendar();
   }
-  document.querySelectorAll("[data-action]").forEach(b => b.onclick=()=>{ const action=b.dataset.action; if(action==="ten"){ openDayEditor(); } else { addTag(({ke:"ケ",holiday:"holiday",dayonly:"dayonly"})[action]); } });
+  document.querySelectorAll("[data-action]").forEach(b => b.onclick=()=>{ const action=b.dataset.action; addTag(({ke:"ケ",holiday:"holiday",dayonly:"dayonly"})[action]); });
   $("customTagBtn").onclick = () => {
     const value = prompt("日付の上部に表示する文字・数字を入力してね（例：早番、会議）");
     if(value && value.trim()){

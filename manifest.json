@@ -1,6 +1,6 @@
 {
-  "name": "シフト表",
-  "short_name": "シフト表",
+  "name": "やまぶきシフト",
+"short_name": "やまぶき",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

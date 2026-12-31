@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f1e9">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>やまぶきシフト｜共有メンバーテスト v3</title>
+<style>
+:root{
+  --bg:#f5f1e9; --paper:#fffdf8; --ink:#51413b; --muted:#8a766c;
+  --wine:#a86d68; --wine-soft:#f0dcd6; --sage:#a4ad96; --sage-soft:#e8ece3;
+  --gold:#d8bd8e; --gold-soft:#f4e4c9; --line:#e7d9ca; --white:#fffefa;
+  --shadow:0 8px 24px rgba(92,66,50,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:1000px;margin:auto;padding:14px 14px 32px}
+header{position:relative;text-align:center;padding:22px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow:hidden}
+header:before,header:after{content:"❀";position:absolute;color:#c99b8d;opacity:.65;font-size:25px}
+header:before{left:14px;top:18px} header:after{right:18px;bottom:20px}
+h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(32px,7vw,46px);letter-spacing:.13em;color:#86504d;margin:0}
+.subtitle{font-family:"Yu Mincho",serif;color:var(--muted);font-size:13px;letter-spacing:.12em;margin-top:5px}
+.panel{background:rgba(255,253,248,.8);border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0;box-shadow:var(--shadow)}
+.panel-title{font-family:"Yu Mincho",serif;font-weight:700;font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.panel-title:before{content:"✿";color:#b98278;font-size:17px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.action{border:0;border-radius:17px;padding:12px 4px;min-height:76px;font-weight:700;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.action strong{font-size:27px;line-height:1}
+.action small{font-size:12px}
+.action.ke{background:var(--wine-soft);color:#85534f}
+.action.ten{background:#b7b9a1;color:white}
+.action.holiday{background:var(--gold-soft);color:#785d35}
+.action.dayonly{background:#e9e5d9;color:#625e4f}
+.action:active,.staff-btn:active,.primary:active{transform:scale(.98)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.soft-btn,.outline-btn{border:1px solid #d9c4b4;background:#fffaf3;color:#795b50;border-radius:999px;padding:9px 14px;font-weight:650}
+.staff-list{display:flex;flex-wrap:wrap;gap:8px}
+.staff-btn{width:46px;height:46px;border-radius:50%;border:1.5px solid #c9aa96;background:#fffaf3;color:#654b42;font-weight:700;font-size:18px}
+.staff-btn.active{background:#8c514d;color:white;border-color:#8c514d}
+.staff-btn.add{background:#8c514d;color:white;border-color:#8c514d;font-size:24px}
+.monthbar{display:flex;align-items:center;justify-content:center;gap:18px;margin:20px 0 12px}
+.monthbar button{width:42px;height:42px;border:1px solid #cfb5a3;border-radius:50%;background:#fffaf3;color:#805c51;font-size:23px}
+.month-label{font-family:"Yu Mincho",serif;font-size:clamp(24px,5vw,32px);font-weight:700;letter-spacing:.06em;min-width:190px;text-align:center}
+.calendar-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:17px;background:var(--paper)}
+.calendar{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:560px}
+.calendar th{padding:11px 3px;background:#f1e6dc;border-right:1px solid var(--line);font-weight:700}
+.calendar th:first-child{color:#a75d59;background:#f0dcd6}
+.calendar th:last-child{color:#718064;background:#e7ebdf;border-right:0}
+.calendar td{height:126px;vertical-align:top;border-top:1px solid var(--line);border-right:1px solid var(--line);padding:5px 4px;background:#fffdf8;cursor:pointer}
+.calendar td:last-child{border-right:0}
+.calendar td.selected{outline:2px solid #a86d68;outline-offset:-3px;background:#fff9f4}
+.calendar td.holiday-cell{background:#f4e4c9}
+.date-line{display:flex;align-items:center;justify-content:flex-start;margin:0 2px 4px}.date-num{font-weight:750;font-size:15px;margin:0}
+.date-num.sun{color:#a75d59}.date-num.sat{color:#718064}
+.day-tags{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 5px}
+.day-tag{font-size:11px;font-weight:750;padding:3px 7px;border-radius:999px;background:#f0dcd6;color:#86534f;max-width:100%;overflow-wrap:anywhere}
+.day-tag.custom{background:#eee7dc;color:#6b594e}
+.shift-block{border-radius:10px;padding:4px 4px 5px;margin-top:4px;min-height:27px}
+.shift-block.day{background:#f3e2dd}.shift-block.night{background:#e9ece3}
+.shift-heading{font-size:10px;font-weight:750;text-align:center;color:#72574f;margin-bottom:3px}
+.shift-heading.night{color:#65715c}
+.badges{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.person-wrap{position:relative;display:inline-flex;width:23px;height:23px;min-width:23px;align-items:center;justify-content:center;margin:1px 2px 3px 0}
+.person{width:23px;height:23px;min-width:23px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(115,86,69,.35);background:#fffaf4;color:#654b42;font-size:11px;font-weight:750;padding:0}
+.time-badge{position:absolute;top:-6px;right:-14px;z-index:1;min-width:30px;height:14px;padding:0 3px;border:1.5px solid #fffdf8;border-radius:999px;background:#a86d68;color:#fff;font-size:8px;line-height:11px;font-weight:800;text-align:center;white-space:nowrap;box-shadow:0 1px 2px rgba(60,40,30,.12)}
+.person-wrap.has-time{margin-right:12px}
+.person-memo-dot{position:absolute;width:6px;height:6px;border-radius:50%;background:#a86d68;border:1px solid #fffdf8;right:-3px;bottom:-2px;z-index:2;box-shadow:0 0 0 1px #a86d68}
+.person-wrap .person{cursor:pointer}
+.person-wrap .person:focus-visible{outline:2px solid #8c514d;outline-offset:2px}
+.empty-x{font-size:14px;font-weight:800;color:#8b8170;text-align:center}
+.legend-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
+.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fffaf3;border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:13px;font-weight:650}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.primary{border:0;background:#8c514d;color:white;border-radius:999px;padding:12px 20px;font-weight:700}
+.hint{font-size:12px;color:var(--muted);margin:9px 2px 0;line-height:1.6}
+.memo-area{width:100%;min-height:110px;resize:vertical;border:1px solid #d9c8b9;border-radius:11px;background:#fffdf8;padding:11px;color:var(--ink);font:inherit}
+.export-btn{border:1px solid #c9aa96;background:#fffaf3;color:#795b50;border-radius:999px;padding:10px 15px;font-weight:700}
+dialog{border:1px solid var(--line);border-radius:20px;padding:0;width:min(94vw,480px);max-height:88vh;background:var(--paper);color:var(--ink);box-shadow:0 18px 60px #3e2d2440}
+dialog::backdrop{background:#30241f77}
+.modal-head{padding:17px 18px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal-head h2{font-family:"Yu Mincho",serif;font-size:21px;margin:0}
+.close{border:0;background:transparent;font-size:25px;color:var(--muted)}
+.modal-body{padding:16px 18px 20px;overflow:auto}
+.field{margin:0 0 15px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input{width:100%;border:1px solid #d9c8b9;border-radius:11px;background:#fffdf8;padding:11px;color:var(--ink)}
+.choice-row{display:flex;gap:8px;flex-wrap:wrap}
+.choice{border:1px solid #d9c8b9;border-radius:999px;background:#fffaf3;padding:8px 13px;color:var(--ink)}
+.choice.selected{background:#8c514d;color:white;border-color:#8c514d}
+.staff-checks,#dayStaffChecks,#nightStaffChecks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px}
+.staff-check{display:flex;align-items:center;gap:5px;min-width:0;border:0;background:transparent;border-radius:0;padding:2px 0;color:var(--ink);font-size:14px}
+.staff-check input{width:16px;height:16px;flex:0 0 16px;accent-color:#8c514d;margin:0}
+.day-staff-row{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px 8px;min-width:0;border:0;background:transparent;border-radius:0;padding:2px 0;margin:0}
+.day-staff-main,.ten-choice{display:flex;align-items:center;gap:5px;font-size:13px}
+.day-staff-row input{width:16px;height:16px;accent-color:#8c514d;margin:0}
+.ten-choice{color:#86534f;font-weight:700;white-space:nowrap;font-size:11px}
+.ten-choice input{width:14px;height:14px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.danger{border:1px solid #c98d86;color:#92544f;background:#fff8f6;border-radius:999px;padding:10px 14px}
+.secondary{border:1px solid #d9c8b9;color:#795b50;background:#fffaf3;border-radius:999px;padding:10px 14px}
+.staff-manage{display:flex;flex-direction:column;gap:8px}
+.staff-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}
+.staff-item button{border:0;background:#f8e9e5;color:#92544f;border-radius:999px;padding:6px 10px}
+@media(max-width:600px){
+ .app{padding:8px 9px 24px}.panel{padding:11px;border-radius:17px}
+ .actions{gap:6px}.action{min-height:68px;border-radius:14px}.action strong{font-size:24px}
+ .calendar td{height:116px;padding:4px 3px}.person,.person-wrap{width:21px;height:21px;min-width:21px;font-size:10px}.time-badge{top:-6px;right:-14px}
+ .monthbar{gap:10px}.month-label{min-width:160px}
+}
+</style>
+</head>
+<body>
+
+<style>
+#shared-gate{position:fixed;inset:0;z-index:100000;background:#f5f1e9;display:grid;place-items:center;padding:20px}
+#shared-card{width:min(100%,480px);background:#fffdf8;border:1px solid #e7d9ca;border-radius:18px;padding:23px;color:#51413b;box-shadow:0 8px 24px rgba(92,66,50,.07);text-align:center}
+#shared-card h2{font-family:"Yu Mincho",serif;color:#86504d;margin:0 0 12px}
+#shared-card p{font-size:14px;line-height:1.7}
+#shared-card button{border:0;border-radius:999px;padding:11px 17px;background:#8c514d;color:white;font-weight:700;margin:5px}
+#shared-auth-status{font-size:13px;color:#8a766c;overflow-wrap:anywhere}
+#shared-note{background:#f4e4c9;border-radius:10px;padding:10px;text-align:left}
+</style>
+<div id="shared-gate"><div id="shared-card">
+<h2>やまぶきシフト｜共有テスト版</h2>
+<p>このページは共有機能の動作確認用です。本番のシフト表とは別ページです。</p>
+<p id="shared-note">共有メンバー機能のテスト版です。専用のFirestoreルールを設定するまでは参加申請・承認は動作しません。まだメンバーには案内せず、実際の個人名や大切なメモも入力しないでください。</p>
+<button id="shared-login">Googleでログイン</button>
+<button id="shared-open" disabled>テスト画面を開く</button>
+<button id="shared-admin" disabled>管理者：参加申請を確認</button>
+<div id="shared-admin-list" style="display:none;text-align:left;margin-top:12px"></div>
+<p id="shared-auth-status">ログイン前です。</p>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+window.sharedReady = new Promise((resolve,reject)=>{
+ const status=document.getElementById('shared-auth-status');
+ try{
+  const config={apiKey:"AIzaSyDtk1AqnmhFEr5eeHPGQLuRazx53oitIzE",authDomain:"yamabuki-shift.firebaseapp.com",projectId:"yamabuki-shift",storageBucket:"yamabuki-shift.firebasestorage.app",messagingSenderId:"337979372004",appId:"1:337979372004:web:0703337692b5b3e52997f1"};
+  firebase.initializeApp(config); window.sharedAuth=firebase.auth(); window.sharedDb=firebase.firestore();
+  document.getElementById('shared-login').onclick=async()=>{status.textContent='Googleログインを開いています…';try{await sharedAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());}catch(e){status.textContent='ログインできませんでした：'+(e.code||e.message);}};
+  const adminButton=document.getElementById('shared-admin');
+  const adminList=document.getElementById('shared-admin-list');
+  sharedAuth.onAuthStateChanged(user=>{if(user){window.sharedUser=user;status.textContent='ログイン済みです。共有表を開くか、管理者は参加申請を確認できます。';document.getElementById('shared-open').disabled=false;adminButton.disabled=false;}else{window.sharedUser=null;document.getElementById('shared-open').disabled=true;adminButton.disabled=true;adminList.style.display='none';status.textContent='ログイン前です。';}});
+  document.getElementById('shared-open').onclick=async()=>{
+   if(!window.sharedUser)return;
+   status.textContent='共有データを読み込んでいます…';
+   try{
+    const ref=sharedDb.collection('shared').doc('app');
+    const snap=await ref.get();
+    window.sharedInitialData=snap.exists&&snap.data().appData?snap.data().appData:null;
+    window.sharedDoc=ref;resolve(true);document.getElementById('shared-gate').remove();
+   }catch(e){
+    if(e.code==='permission-denied'){
+     try{
+      const requestRef=sharedDb.collection('accessRequests').doc(sharedUser.uid);
+      const requestSnap=await requestRef.get();
+      if(requestSnap.exists && requestSnap.data().status==='pending'){status.textContent='参加申請は送信済みです。管理者の承認を待ってください。';}
+      else if(requestSnap.exists && requestSnap.data().status==='approved'){status.textContent='承認情報を確認しました。ページを再読み込みして、もう一度お試しください。';}
+      else if(requestSnap.exists && requestSnap.data().status==='rejected'){
+       status.textContent='前回の参加申請は承認されませんでした。もう一度申請できます。';
+       const retry=document.createElement('button');retry.type='button';retry.textContent='もう一度申請する';retry.style.marginLeft='8px';
+       retry.onclick=async()=>{retry.disabled=true;try{await requestRef.set({email:sharedUser.email||'',status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});status.textContent='再申請を送信しました。管理者の承認を待ってください。';retry.remove();}catch(retryError){retry.disabled=false;status.textContent='再申請できません：'+(retryError.code||retryError.message);}};
+       status.appendChild(retry);
+      }
+      else{await requestRef.set({email:sharedUser.email||'',status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});status.textContent='参加申請を送信しました。管理者の承認を待ってください。';}
+     }catch(requestError){status.textContent='参加申請を確認・送信できません。Firestoreルールの設定が必要です（'+(requestError.code||requestError.message)+'）。';}
+    }else{status.textContent='読み込めません：'+(e.code||e.message)+'。';}
+   }
+  };
+  adminButton.onclick=async()=>{adminList.style.display='block';adminList.textContent='申請を読み込んでいます…';try{const snap=await sharedDb.collection('accessRequests').where('status','==','pending').get();if(snap.empty){adminList.textContent='未確認の参加申請はありません。';return;}adminList.innerHTML='';snap.forEach(doc=>{const item=document.createElement('div');item.style.cssText='border:1px solid #e7d9ca;border-radius:10px;padding:10px;margin:8px 0;background:#fffaf3';const email=document.createElement('div');email.textContent=doc.data().email||'メールアドレス未登録';email.style.fontWeight='700';const actions=document.createElement('div');actions.style.marginTop='8px';const approve=document.createElement('button');approve.textContent='承認';const reject=document.createElement('button');reject.textContent='却下';reject.style.background='#eee7dc';reject.style.color='#51413b';approve.onclick=async()=>{approve.disabled=true;try{const batch=sharedDb.batch();batch.set(sharedDb.collection('members').doc(doc.id),{email:doc.data().email||'',status:'approved',approvedAt:firebase.firestore.FieldValue.serverTimestamp()});batch.update(doc.ref,{status:'approved',reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});await batch.commit();item.remove();}catch(err){approve.disabled=false;status.textContent='承認できません：'+(err.code||err.message);}};reject.onclick=async()=>{reject.disabled=true;try{await doc.ref.update({status:'rejected',reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});item.remove();}catch(err){reject.disabled=false;status.textContent='却下できません：'+(err.code||err.message);}};actions.append(approve,reject);item.append(email,actions);adminList.append(item);});}catch(e){adminList.textContent='申請を確認できません。管理者用Firestoreルールが未設定か、権限がありません（'+(e.code||e.message)+'）。';}};
+ }catch(e){status.textContent='Firebaseの初期化に失敗しました：'+e.message;reject(e);}
+});
+</script>
+
+<div class="app">
+  <header>
+    <h1>やまぶきシフト</h1>
+    <div class="subtitle">みんなで使うシフトカレンダー</div>
+  </header>
+
+  <section class="panel">
+    <div class="topline"><h2 class="panel-title">シフト入力</h2><button class="soft-btn" id="customTagBtn">＋ 自由入力</button></div>
+    <div class="actions">
+      <button class="action ke" data-action="ke"><strong>ケ</strong><small>ケ入力</small></button>
+      <button class="action holiday" data-action="holiday"><strong>休</strong><small>休日</small></button>
+      <button class="action dayonly" data-action="dayonly"><strong>×</strong><small>昼のみ</small></button>
+    </div>
+    <p class="hint">日付をカレンダーで選んでからボタンを押すと、その日に入力できます。</p>
+  </section>
+
+  <section class="panel">
+    <div class="topline"><h2 class="panel-title">スタッフ登録</h2><button class="soft-btn" id="manageStaffBtn">スタッフ管理</button></div>
+    <div class="staff-list" id="staffButtons"></div>
+    <p class="hint">スタッフを選択してから、カレンダーの日付を押すと昼・夜のシフトに追加できます。</p>
+  </section>
+
+  <div class="monthbar">
+    <button id="prevMonth" aria-label="前の月">‹</button>
+    <div class="month-label" id="monthLabel"></div>
+    <button id="nextMonth" aria-label="次の月">›</button>
+  </div>
+
+  <div class="calendar-wrap">
+    <table class="calendar" aria-label="シフトカレンダー">
+      <thead><tr><th>日</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr></thead>
+      <tbody id="calendarBody"></tbody>
+    </table>
+  </div>
+
+  <div class="legend-row">
+    <div class="legend">
+      <span><i class="dot" style="background:#e7b8ad"></i>昼</span>
+      <span><i class="dot" style="background:#a4ad96"></i>夜</span>
+      <span><i class="dot" style="background:#e8c58e"></i>休日</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="export-btn" id="exportImageBtn">▧ 画像で保存</button><button class="primary" id="editSelectedBtn">✎ 選択日を編集</button></div>
+  </div>
+  <p class="hint" id="saveStatus">この端末のブラウザに自動保存されます。</p>
+</div>
+
+<dialog id="dayDialog">
+  <div class="modal-head"><h2 id="dayDialogTitle">日付の編集</h2><button class="close" data-close="dayDialog">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label>日付の上部に表示するタグ（ケなど）</label><div class="choice-row" id="tagChoices"></div></div>
+    <div class="field"><label for="customTagsInput">自由入力（複数ある場合は「、」で区切る）</label><input id="customTagsInput" placeholder="例：早番、会議"></div>
+    <div class="field"><label>休日</label><div class="choice-row"><button class="choice" id="holidayToggle">休日にする／解除</button></div></div>
+    <div class="field"><label>昼のスタッフ</label><div id="dayStaffChecks"></div></div>
+    <div class="field"><label>夜のスタッフ</label><div id="nightStaffChecks"></div></div>
+    <div class="field"><label>昼のみ（夜の欄に × を表示）</label><div class="choice-row"><button class="choice" id="dayOnlyToggle">昼のみを切り替え</button></div></div>
+    <div class="modal-actions">
+      <button class="danger" id="clearDayBtn">この日の入力を削除</button>
+      <button class="secondary" data-close="dayDialog">キャンセル</button>
+      <button class="primary" id="saveDayBtn">保存する</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="personDialog">
+  <div class="modal-head"><h2 id="personDialogTitle">スタッフの設定</h2><button class="close" data-close="personDialog">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label for="personTimeInput">出勤時間（任意）</label><input id="personTimeInput" type="time" step="60"></div>
+    <div class="field"><label for="personMemoInput">個人メモ</label><textarea id="personMemoInput" class="memo-area" placeholder="この日の担当や伝達事項など"></textarea></div>
+    <p class="hint">時間とメモは、この日・このスタッフ・昼夜の組み合わせで保存されます。</p>
+    <div class="modal-actions"><button class="secondary" data-close="personDialog">キャンセル</button><button class="primary" id="savePersonBtn">保存する</button></div>
+  </div>
+</dialog>
+
+<dialog id="staffDialog">
+  <div class="modal-head"><h2>スタッフ管理</h2><button class="close" data-close="staffDialog">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label for="newStaffInput">スタッフの表示文字（例：あ）</label><div class="topline"><input id="newStaffInput" maxlength="3" placeholder="頭文字" style="max-width:180px"><button class="primary" id="addStaffBtn">追加</button></div></div>
+    <div class="staff-manage" id="staffManageList"></div>
+    <p class="hint">スタッフを削除すると、カレンダー上のそのスタッフの登録も削除されます。</p>
+  </div>
+</dialog>
+
+<script>
+(async () => {
+  await window.sharedReady;
+  const STORAGE_KEY = "shift-table-data-v1";
+  const defaultData = {
+    staff:["あ","ゆ","き","ま","り","大","ち","と"],
+    days:{}
+  };
+  let data;
+  try { data = window.sharedInitialData || JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData); }
+  catch { data = structuredClone(defaultData); }
+  if (!Array.isArray(data.staff)) data.staff = [...defaultData.staff];
+  if (!data.days) data.days = {};
+
+  const today = new Date();
+  let viewYear = today.getFullYear(), viewMonth = today.getMonth();
+  let selectedDate = dateKey(today);
+  let selectedStaff = null;
+  const $ = id => document.getElementById(id);
+  const dayDialog = $("dayDialog"), staffDialog = $("staffDialog"), personDialog = $("personDialog");
+  let personContext = null;
+
+  function dateKey(date){ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`; }
+  function emptyDay(){ return {tags:[],customTags:[],holiday:false,day:[],night:[],dayOnly:false,times:{},memos:{}}; }
+  function getDay(key){
+    const d = data.days[key] || emptyDay();
+    if(!d.times || typeof d.times !== "object") d.times = {};
+    if(!d.memos || typeof d.memos !== "object") d.memos = {};
+    // 以前の「10時出勤」設定があれば、10:00として引き継ぐ
+    if(Array.isArray(d.tenStaff)) d.tenStaff.forEach(name=>{ if(!d.times[`day:${name}`]) d.times[`day:${name}`]="10:00"; });
+    delete d.tenStaff;
+    return d;
+  }
+  let remoteWritePending = false;
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    $("saveStatus").textContent = "保存中…（共有テスト）";
+    if(!window.sharedDoc){ $("saveStatus").textContent = "共有先に接続できていません。"; return; }
+    const snapshot = JSON.parse(JSON.stringify(data));
+    remoteWritePending = true;
+    window.sharedDoc.set({uid:window.sharedUser.uid, purpose:"yamabuki-shared-app", appData:snapshot, updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+      .then(()=>{ $("saveStatus").textContent = "✓ Firestoreに共有保存しました（共有テスト）"; })
+      .catch(e=>{ $("saveStatus").textContent = "共有保存できません："+(e.code||e.message); })
+      .finally(()=>{ remoteWritePending = false; });
+  }
+  function esc(value){ return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function renderStaff(){
+    $("staffButtons").innerHTML = "";
+    data.staff.forEach(name => {
+      const b = document.createElement("button");
+      b.className = "staff-btn" + (selectedStaff === name ? " active" : "");
+      b.textContent = name; b.title = `${name}を選択`;
+      b.onclick = () => { selectedStaff = selectedStaff === name ? null : name; renderStaff(); };
+      $("staffButtons").appendChild(b);
+    });
+    const add = document.createElement("button");
+    add.className = "staff-btn add"; add.textContent = "+";
+    add.onclick = () => { staffDialog.showModal(); $("newStaffInput").focus(); };
+    $("staffButtons").appendChild(add);
+  }
+  function renderCalendar(){
+    $("monthLabel").textContent = `${viewYear}年 ${viewMonth+1}月`;
+    const first = new Date(viewYear,viewMonth,1).getDay();
+    const count = new Date(viewYear,viewMonth+1,0).getDate();
+    let html = "", day = 1;
+    for(let row=0; row<6 && day<=count; row++){
+      html += "<tr>";
+      for(let col=0; col<7; col++){
+        if((row===0 && col<first) || day>count){ html += "<td></td>"; continue; }
+        const key = `${viewYear}-${String(viewMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+        const d = getDay(key), isSelected = key===selectedDate;
+        const dateClass = col===0?"sun":col===6?"sat":"";
+        const tags = [...(d.tags||[]).map(t=>({t,cls:""})),...(d.customTags||[]).map(t=>({t,cls:"custom"}))];
+        let tagHtml = tags.length ? `<div class="day-tags">${tags.map(x=>`<span class="day-tag ${x.cls}">${esc(x.t)}</span>`).join("")}</div>` : "";
+        const people = (list, shift) => `<div class="badges">${(list||[]).map(n=>{
+          const time=d.times[`${shift}:${n}`]||"";
+          const memo=String(d.memos[`${shift}:${n}`]||"").trim();
+          return `<span class="person-wrap ${time?"has-time":""}" title="${esc(n)}"><button type="button" class="person" data-person="${esc(n)}" data-shift="${shift}" data-date="${key}" aria-label="${esc(n)}の${shift==="day"?"昼":"夜"}のメモと時間を開く">${esc(n)}</button>${time?`<span class="time-badge">${esc(time)}</span>`:""}${memo?'<span class="person-memo-dot" title="個人メモあり"></span>':""}</span>`;
+        }).join("")}</div>`;
+        let shifts = "";
+        if(d.dayOnly && (!d.day || !d.day.length)){
+          shifts += `<div class="shift-block day"><div class="shift-heading">昼</div><div class="empty-x">×</div></div>`;
+        } else if((d.day||[]).length){
+          shifts += `<div class="shift-block day"><div class="shift-heading">昼</div>${people(d.day,"day")}</div>`;
+        }
+        if(d.dayOnly){
+          shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div><div class="empty-x">×</div></div>`;
+        } else if((d.night||[]).length){
+          shifts += `<div class="shift-block night"><div class="shift-heading night">夜</div>${people(d.night,"night")}</div>`;
+        }
+        html += `<td data-date="${key}" class="${(d.holiday?"holiday-cell ":"")+(isSelected?"selected":"")}">
+          <div class="date-line"><div class="date-num ${dateClass}">${day}</div></div>${tagHtml}
+          ${d.holiday && !shifts ? '<div class="shift-block" style="background:#f4e4c9;text-align:center;font-weight:750">休</div>' : ""}
+          ${shifts}
+        </td>`;
+        day++;
+      }
+      html += "</tr>";
+    }
+    $("calendarBody").innerHTML = html;
+    $("calendarBody").querySelectorAll("button[data-person]").forEach(btn=>{
+      btn.addEventListener("click", event=>{
+        event.stopPropagation();
+        openPersonEditor(btn.dataset.date,btn.dataset.person,btn.dataset.shift);
+      });
+    });
+    $("calendarBody").querySelectorAll("td[data-date]").forEach(td => {
+      td.addEventListener("click", () => {
+        selectedDate = td.dataset.date;
+        if(selectedStaff){
+          openDayEditor();
+          const dayChecks = $("dayStaffChecks").querySelector(`input[value="${CSS.escape(selectedStaff)}"]`);
+          const nightChecks = $("nightStaffChecks").querySelector(`input[value="${CSS.escape(selectedStaff)}"]`);
+          if(dayChecks && !dayChecks.checked) dayChecks.checked = true;
+          else if(nightChecks && !nightChecks.checked) nightChecks.checked = true;
+          else if(dayChecks) dayChecks.checked = false;
+          selectedStaff = null; renderStaff();
+        } else { renderCalendar(); openDayEditor(); }
+      });
+    });
+  }
+  function buildChecks(containerId, selected){
+    $(containerId).innerHTML = data.staff.map(name =>
+      `<label class="staff-check"><input type="checkbox" value="${esc(name)}" ${selected.includes(name)?"checked":""}>${esc(name)}</label>`
+    ).join("");
+  }
+  function openDayEditor(){
+    const d = JSON.parse(JSON.stringify(getDay(selectedDate)));
+    $("dayDialogTitle").textContent = `${selectedDate.replaceAll("-","/")} の編集`;
+    $("tagChoices").innerHTML = "";
+    ["ケ"].forEach(tag => {
+      const b = document.createElement("button");
+      b.className = "choice" + (d.tags.includes(tag)?" selected":"");
+      b.textContent = tag;
+      b.onclick = () => { d.tags = d.tags.includes(tag) ? d.tags.filter(x=>x!==tag) : [...d.tags,tag]; b.classList.toggle("selected"); };
+      $("tagChoices").appendChild(b);
+    });
+    $("customTagsInput").value = (d.customTags||[]).join("、");
+    $("holidayToggle").classList.toggle("selected",!!d.holiday);
+    $("holidayToggle").onclick = () => { d.holiday=!d.holiday; $("holidayToggle").classList.toggle("selected",d.holiday); };
+    $("dayOnlyToggle").classList.toggle("selected",!!d.dayOnly);
+    $("dayOnlyToggle").onclick = () => { d.dayOnly=!d.dayOnly; $("dayOnlyToggle").classList.toggle("selected",d.dayOnly); };
+    buildChecks("dayStaffChecks",d.day||[]);
+    buildChecks("nightStaffChecks",d.night||[]);
+    $("saveDayBtn").onclick = () => {
+      d.customTags = $("customTagsInput").value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
+      d.day = [...$("dayStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
+      d.night = [...$("nightStaffChecks").querySelectorAll("input:checked")].map(x=>x.value);
+      data.days[selectedDate] = d; save(); dayDialog.close(); renderCalendar();
+    };
+    $("clearDayBtn").onclick = () => {
+      if(confirm("この日の入力をすべて削除しますか？")){ delete data.days[selectedDate]; save(); dayDialog.close(); renderCalendar(); }
+    };
+    dayDialog.showModal();
+  }
+  function openPersonEditor(date,name,shift){
+    const d=getDay(date);
+    personContext={date,name,shift};
+    $("personDialogTitle").textContent=`${date.replaceAll("-","/")} ${shift==="day"?"昼":"夜"}・${name}さん`;
+    $("personTimeInput").value=d.times[`${shift}:${name}`]||"";
+    $("personMemoInput").value=d.memos[`${shift}:${name}`]||"";
+    personDialog.showModal();
+  }
+  $("savePersonBtn").onclick=()=>{
+    if(!personContext)return;
+    const {date,name,shift}=personContext;
+    const d=getDay(date), key=`${shift}:${name}`;
+    const time=$("personTimeInput").value.trim();
+    const memo=$("personMemoInput").value.trim();
+    if(time) d.times[key]=time; else delete d.times[key];
+    if(memo) d.memos[key]=memo; else delete d.memos[key];
+    data.days[date]=d; save(); personDialog.close(); personContext=null; renderCalendar();
+  };
+  function addTag(tag){
+    if(!selectedDate){ alert("先にカレンダーの日付を選んでね。"); return; }
+    const d = getDay(selectedDate);
+    if(tag==="holiday") d.holiday = !d.holiday;
+    else if(tag==="dayonly") d.dayOnly = !d.dayOnly;
+    else d.tags = d.tags.includes(tag) ? d.tags.filter(x=>x!==tag) : [...d.tags,tag];
+    data.days[selectedDate]=d; save(); renderCalendar();
+  }
+  document.querySelectorAll("[data-action]").forEach(b => b.onclick=()=>{ const action=b.dataset.action; addTag(({ke:"ケ",holiday:"holiday",dayonly:"dayonly"})[action]); });
+  $("customTagBtn").onclick = () => {
+    const value = prompt("日付の上部に表示する文字・数字を入力してね（例：早番、会議）");
+    if(value && value.trim()){
+      const d=getDay(selectedDate); d.customTags.push(value.trim()); data.days[selectedDate]=d; save(); renderCalendar();
+    }
+  };
+  $("prevMonth").onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--;}renderCalendar();};
+  $("nextMonth").onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++;}renderCalendar();};
+  $("editSelectedBtn").onclick=()=>openDayEditor();
+  $("manageStaffBtn").onclick=()=>{renderStaffManager();staffDialog.showModal();};
+  function renderStaffManager(){
+    $("staffManageList").innerHTML = data.staff.map(name=>`<div class="staff-item"><strong>${esc(name)}</strong><button data-remove="${esc(name)}">削除</button></div>`).join("") || "<p>スタッフが登録されていません。</p>";
+    $("staffManageList").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{
+      const name=b.dataset.remove;
+      if(confirm(`「${name}」をスタッフ一覧から削除しますか？`)){
+        data.staff=data.staff.filter(x=>x!==name);
+        Object.values(data.days).forEach(d=>{
+          d.day=(d.day||[]).filter(x=>x!==name); d.night=(d.night||[]).filter(x=>x!==name);
+          if(d.times){delete d.times[`day:${name}`];delete d.times[`night:${name}`];}
+          if(d.memos){delete d.memos[`day:${name}`];delete d.memos[`night:${name}`];}
+        });
+        save();renderStaff();renderStaffManager();renderCalendar();
+      }
+    });
+  }
+  $("addStaffBtn").onclick=()=>{
+    const name=$("newStaffInput").value.trim();
+    if(!name)return;
+    if(data.staff.includes(name)){alert("そのスタッフは登録済みです。");return;}
+    data.staff.push(name);$("newStaffInput").value="";save();renderStaff();renderStaffManager();
+  };
+  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+  $("newStaffInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addStaffBtn").click();});
+
+  function exportMonthImage(){
+    const cols=7, cellW=220, cellH=250, left=36, top=112;
+    const first=new Date(viewYear,viewMonth,1).getDay();
+    const count=new Date(viewYear,viewMonth+1,0).getDate();
+    const rows=Math.ceil((first+count)/7);
+    const canvas=document.createElement("canvas");
+    canvas.width=left*2+cols*cellW; canvas.height=top+rows*cellH+36;
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#f5f1e9";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#86504d";ctx.textAlign="center";ctx.font="bold 42px 'Yu Mincho','Noto Sans JP',sans-serif";
+    ctx.fillText(`${viewYear}年 ${viewMonth+1}月 シフト表`,canvas.width/2,58);
+    ctx.fillStyle="#8a766c";ctx.font="16px sans-serif";ctx.fillText("みんなで使うシフトカレンダー",canvas.width/2,86);
+    const weekdays=["日","月","火","水","木","金","土"];
+    weekdays.forEach((w,i)=>{const x=left+i*cellW;ctx.fillStyle=i===0?"#f0dcd6":i===6?"#e7ebdf":"#f1e6dc";ctx.fillRect(x,top,cellW,38);ctx.fillStyle=i===0?"#a75d59":i===6?"#718064":"#51413b";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.fillText(w,x+cellW/2,top+25);});
+    function rounded(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();}
+    function wrapText(text,x,y,maxWidth,lineHeight,maxLines){let line="",lines=[];for(const ch of String(text)){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch;}else line=test;}if(line)lines.push(line);lines.slice(0,maxLines).forEach((ln,i)=>ctx.fillText(ln,x,y+i*lineHeight));return Math.min(lines.length,maxLines);}
+    for(let n=1;n<=count;n++){
+      const slot=first+n-1,row=Math.floor(slot/7),col=slot%7,x=left+col*cellW,y=top+38+row*cellH;
+      const key=`${viewYear}-${String(viewMonth+1).padStart(2,"0")}-${String(n).padStart(2,"0")}`;const d=getDay(key);
+      ctx.fillStyle=d.holiday?"#f4e4c9":"#fffdf8";ctx.fillRect(x,y,cellW,cellH);ctx.strokeStyle="#e7d9ca";ctx.lineWidth=1;ctx.strokeRect(x,y,cellW,cellH);
+      ctx.textAlign="left";ctx.fillStyle=col===0?"#a75d59":col===6?"#718064":"#51413b";ctx.font="bold 19px sans-serif";ctx.fillText(String(n),x+10,y+24);
+      let yy=y+43;
+      const tags=[...(d.tags||[]),...(d.customTags||[])];if(tags.length){ctx.font="bold 12px sans-serif";let xx=x+9;for(const tag of tags){const w=Math.min(110,ctx.measureText(tag).width+18);if(xx+w>x+cellW-8){yy+=22;xx=x+9;}rounded(xx,yy-13,w,19,9,"#f0dcd6");ctx.fillStyle="#86534f";ctx.textAlign="center";wrapText(tag,xx+w/2,yy, w-8,13,1);xx+=w+5;}yy+=14;}
+      function drawShift(label,list,shift,bg){if(!list.length)return;let rows=1,measureX=x+16;for(const name of list){const time=d.times?.[`${shift}:${name}`]||"";const badgeW=27+(time?40:0);if(measureX+badgeW>x+cellW-12){rows++;measureX=x+16;}measureX+=badgeW+8;}const blockH=25+rows*26;rounded(x+7,yy,cellW-14,blockH,9,bg);ctx.fillStyle=shift==="day"?"#72574f":"#65715c";ctx.font="bold 12px sans-serif";ctx.textAlign="left";ctx.fillText(label,x+14,yy+15);let bx=x+16,by=yy+34;for(const name of list){const time=d.times?.[`${shift}:${name}`]||"";const badgeW=27+(time?40:0);if(bx+badgeW>x+cellW-12){bx=x+16;by+=26;}ctx.beginPath();ctx.arc(bx+12,by-4,11,0,Math.PI*2);ctx.fillStyle="#fffaf4";ctx.fill();ctx.strokeStyle="#c9aa96";ctx.stroke();ctx.fillStyle="#654b42";ctx.textAlign="center";ctx.font="bold 11px sans-serif";ctx.fillText(String(name).slice(0,2),bx+12,by);if(time){ctx.fillStyle="#a86d68";ctx.font="bold 10px sans-serif";ctx.fillText(time,bx+42,by); }bx+=badgeW+8;}yy+=blockH+5;}
+      if(d.dayOnly&&!(d.day||[]).length){ctx.fillStyle="#f3e2dd";rounded(x+7,yy,cellW-14,35,8,"#f3e2dd");ctx.fillStyle="#72574f";ctx.font="bold 12px sans-serif";ctx.fillText("昼",x+15,yy+14);ctx.fillText("×",x+15,yy+29);yy+=40;}else drawShift("昼",d.day||[],"day","#f3e2dd");
+      if(d.dayOnly){rounded(x+7,yy,cellW-14,35,8,"#e9ece3");ctx.fillStyle="#65715c";ctx.font="bold 12px sans-serif";ctx.fillText("夜　×",x+15,yy+22);}else drawShift("夜",d.night||[],"night","#e9ece3");
+      if(d.holiday&&!((d.day||[]).length||(d.night||[]).length)&&!d.dayOnly){ctx.fillStyle="#785d35";ctx.font="bold 16px sans-serif";ctx.fillText("休",x+14,y+55);}
+    }
+    const filename=`シフト表_${viewYear}年${String(viewMonth+1).padStart(2,"0")}月.png`;
+    canvas.toBlob(blob=>{if(!blob){alert("画像を作成できませんでした。もう一度試してね。");return;}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);},"image/png");
+  }
+  $("exportImageBtn").onclick=exportMonthImage;
+  renderStaff();renderCalendar();
+  if(window.sharedDoc){
+    window.sharedDoc.onSnapshot(snap=>{
+      if(!snap.exists || remoteWritePending) return;
+      const remote=snap.data().appData;
+      if(!remote || !Array.isArray(remote.staff) || !remote.days) return;
+      data=remote;
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+      renderStaff();renderCalendar();
+      $("saveStatus").textContent="✓ Firestoreから最新データを同期しました（共有テスト）";
+    },e=>{ $("saveStatus").textContent="同期エラー："+(e.code||e.message); });
+    if(!window.sharedInitialData){save();}
+    else $("saveStatus").textContent="✓ Firestoreの共有データを読み込みました（共有テスト）";
+  }
+})();
+</script>
+<!-- 共有テスト版では既存アプリのService Worker登録を行いません -->
+</body>
+</html>
